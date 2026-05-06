@@ -88,9 +88,9 @@ export default function ContactClient() {
                       Typical use cases
                     </span>
                     <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                      <li>PPE & safety compliance detection</li>
-                      <li>SOP verification & audit trails</li>
-                      <li>Anomaly detection & incident alerts</li>
+                      <li>PPE &amp; safety compliance detection</li>
+                      <li>SOP verification &amp; audit trails</li>
+                      <li>Anomaly detection &amp; incident alerts</li>
                     </ul>
                   </div>
                 </div>

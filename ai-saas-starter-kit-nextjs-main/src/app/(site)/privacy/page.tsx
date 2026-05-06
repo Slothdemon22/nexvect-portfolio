@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           <div className="mb-6">
             <p className="text-gray-500 dark:text-gray-400 font-normal leading-6 mb-6">
               All of our registered users information ( Name, Email, Phone
-              Number & Address ) are secure to us. We are committed to taking
+              Number &amp; Address ) are secure to us. We are committed to taking
               care of all information and we are promised to our customers that
               we are never going to share their information with.
             </p>

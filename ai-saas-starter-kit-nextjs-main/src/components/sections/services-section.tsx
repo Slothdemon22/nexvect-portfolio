@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -125,25 +126,33 @@ export default function ServicesSection() {
 
       {/* Phase 1 Images */}
       <div ref={imagesRef} className="absolute inset-0 w-full h-full pointer-events-none z-10">
-        <img
+        <Image
           src="/images/services/img1.png"
           className="absolute top-[10%] left-[5%] w-48 md:w-72 h-auto object-cover rounded-2xl shadow-2xl rotate-[-8deg] border-4 border-white/10"
           alt="Service abstract"
+          width={300}
+          height={400}
         />
-        <img
+        <Image
           src="/images/services/img2.png"
           className="absolute top-[15%] right-[5%] w-40 md:w-56 h-auto object-cover rounded-2xl shadow-2xl rotate-[12deg] border-4 border-white/10"
           alt="Service abstract"
+          width={300}
+          height={400}
         />
-        <img
+        <Image
           src="/images/services/img3.png"
           className="absolute bottom-[10%] left-[8%] w-32 md:w-48 h-auto object-cover rounded-2xl shadow-2xl rotate-[6deg] border-4 border-white/10"
           alt="Service abstract"
+          width={300}
+          height={400}
         />
-        <img
+        <Image
           src="/images/services/img4.png"
           className="absolute bottom-[5%] right-[10%] w-56 md:w-80 h-auto object-cover rounded-2xl shadow-2xl rotate-[-12deg] border-4 border-white/10"
           alt="Service abstract"
+          width={300}
+          height={400}
         />
       </div>
 

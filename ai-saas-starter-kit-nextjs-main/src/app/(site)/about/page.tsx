@@ -45,7 +45,7 @@ const products = [
     ),
   },
   {
-    title: "Intelligent Surveillance & Security",
+    title: "Intelligent Surveillance {'&'} Security",
     description:
       "Detect anomalies, unauthorized access, and risky activity in real time—integrated with your security workflows.",
     icon: (
