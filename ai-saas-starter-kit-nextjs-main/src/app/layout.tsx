@@ -1,129 +1,89 @@
-import type { Metadata } from 'next';
-import { ThemeProvider } from 'next-themes';
-import { Onest } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo, JetBrains_Mono } from 'next/font/google';
+import { site } from '@/content/site';
 import './globals.css';
-import { ToasterProvider } from './providers/toaster';
 
-const onest = Onest({
+const archivo = Archivo({
   subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
 });
 
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
+
+const title = 'Nexvect | Live tracking and AI for industrial sites';
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nexvect.com'),
-  title: {
-    default: 'Nexvect | AI-Powered Manufacturing Intelligence',
-    template: '%s | Nexvect',
-  },
-  description:
-    'Nexvect builds AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance. Deploy on-prem, hybrid, or cloud.',
+  metadataBase: new URL(site.url),
+  title: { default: title, template: '%s | Nexvect' },
+  description: site.description,
   keywords: [
+    'asset tracking',
+    'worker tracking',
     'AI manufacturing',
+    'computer vision',
     'workforce monitoring',
     'process compliance',
+    'SOP verification',
     'industrial AI',
-    'computer vision',
     'IoT manufacturing',
     'smart factory',
     'Nexvect',
   ],
-  authors: [{ name: 'Nexvect', url: 'https://nexvect.com' }],
-  creator: 'Nexvect',
-  publisher: 'Nexvect',
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
+    googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://nexvect.com',
-    siteName: 'Nexvect',
-    title: 'Nexvect | AI-Powered Manufacturing Intelligence',
-    description:
-      'Nexvect builds AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Nexvect – AI-Powered Manufacturing Intelligence',
-      },
-    ],
+    url: site.url,
+    siteName: site.name,
+    title,
+    description: site.description,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Nexvect | AI-Powered Manufacturing Intelligence',
-    description:
-      'AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance.',
-    images: ['/og-image.png'],
-    creator: '@nexvect',
-  },
-  icons: {
-    icon: [
-      { url: '/favicon.png', type: 'image/png' },
-    ],
-    shortcut: '/favicon.png',
-    apple: '/favicon.png',
-  },
-  alternates: {
-    canonical: 'https://nexvect.com',
-  },
+  twitter: { card: 'summary_large_image', title, description: site.description },
+  alternates: { canonical: site.url },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`bg-gray-50 dark:bg-dark-secondary min-h-screen flex flex-col ${onest.className}`}
-        suppressHydrationWarning
-      >
-        {/* JSON-LD structured data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              {
-                '@context': 'https://schema.org',
-                '@type': 'Organization',
-                name: 'Nexvect',
-                url: 'https://nexvect.com',
-                logo: 'https://nexvect.com/logo-removebg-preview.png',
-                contactPoint: {
-                  '@type': 'ContactPoint',
-                  email: 'info@nexvect.com',
-                  contactType: 'customer support',
-                },
-                sameAs: [],
-              },
-              {
-                '@context': 'https://schema.org',
-                '@type': 'WebSite',
-                name: 'Nexvect',
-                url: 'https://nexvect.com',
-                description:
-                  'AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance.',
-              },
-            ]),
-          }}
-        />
-        <ThemeProvider disableTransitionOnChange>
-          {/* ToasterProvider must render before the children components */}
-          {/* https://github.com/emilkowalski/sonner/issues/168#issuecomment-1773734618 */}
-          <ToasterProvider />
+export const viewport: Viewport = {
+  themeColor: '#081126',
+};
 
-          <div className="isolate flex flex-col flex-1">{children}</div>
-        </ThemeProvider>
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    url: site.url,
+    logo: `${site.url}/icon.png`,
+    slogan: site.tagline,
+    contactPoint: { '@type': 'ContactPoint', email: site.email, contactType: 'sales' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: site.url,
+    description: site.description,
+  },
+];
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {children}
       </body>
     </html>
   );

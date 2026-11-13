@@ -1,0 +1,66 @@
+export type ScenarioId = 'tags' | 'ppe' | 'sop' | 'zones' | 'flow';
+
+export type Scenario = {
+  id: ScenarioId;
+  label: string;
+  /** Camera name shown in the feed's on-screen display. */
+  cam: string;
+  /** Plain-language description of what the feed is showing. */
+  caption: string;
+  /** Result line under the caption. */
+  outcome: { tone: 'ok' | 'alert'; text: string };
+  /** The same outcome as a short notification, for the hero stage. */
+  toast: { title: string; detail: string };
+  /** Horizontal pan of the zoomed scene on small screens, as % of scene width. */
+  pan: number;
+};
+
+export const scenarios: Scenario[] = [
+  {
+    id: 'tags',
+    label: 'Live tracking',
+    cam: 'TAG OVERLAY  LINE 2',
+    caption: 'Tags on people, assets and equipment report to gateways. Position and readings arrive as live telemetry.',
+    outcome: { tone: 'alert', text: 'Environmental tag E-03 reads high at the machine. Maintenance is told.' },
+    toast: { title: 'E-03 reads 38.2°C', detail: 'Maintenance notified' },
+    pan: -41,
+  },
+  {
+    id: 'ppe',
+    label: 'PPE & safety',
+    cam: 'CAM 04  LINE 2',
+    caption: 'Every person in view is checked for a helmet and vest, on every frame.',
+    outcome: { tone: 'alert', text: 'One helmet missing. The shift supervisor is told straight away.' },
+    toast: { title: 'Helmet missing, line 2', detail: 'Supervisor notified' },
+    pan: -41,
+  },
+  {
+    id: 'sop',
+    label: 'SOP compliance',
+    cam: 'CAM 04  STATION B',
+    caption: 'Each step of the procedure is verified as the operator performs it.',
+    outcome: { tone: 'alert', text: 'Step 5 was skipped. The deviation is logged with a video clip.' },
+    toast: { title: 'Step 5 skipped, station B', detail: 'Clip saved as evidence' },
+    pan: -41,
+  },
+  {
+    id: 'zones',
+    label: 'Restricted zones',
+    cam: 'CAM 04  ROBOT CELL',
+    caption: 'Hazardous and restricted areas are drawn once, then watched around the clock.',
+    outcome: { tone: 'alert', text: 'Someone crossed into zone B. Security has the frame.' },
+    toast: { title: 'Entry to zone B', detail: 'Security notified' },
+    pan: -47.3,
+  },
+  {
+    id: 'flow',
+    label: 'Flow & idle time',
+    cam: 'CAM 04  LINE 2',
+    caption: 'Station activity becomes a live picture of where the line is flowing and where it waits.',
+    outcome: { tone: 'alert', text: 'Station B is waiting on parts. A queue is building upstream.' },
+    toast: { title: 'Queue building, station B', detail: 'Waiting on parts for 4 min' },
+    pan: -12,
+  },
+];
+
+export const getScenario = (id: ScenarioId) => scenarios.find((s) => s.id === id)!;

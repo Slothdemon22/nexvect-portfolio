@@ -1,36 +1,47 @@
-import type { Metadata } from 'next';
-import BenefitsGrid from '@/components/sections/benefits-grid';
-import LeadershipSection from '@/components/sections/leadership-section';
-import FaqAccordion from '@/components/sections/faq-accordion';
-import HeroSection from '@/components/sections/hero-section';
-import { CoreFeatures } from '@/components/sections/core-features';
-import ServicesSection from '@/components/sections/services-section';
+import AtAGlance from '@/components/sections/at-a-glance';
+import Deployment from '@/components/sections/deployment';
+import Faq from '@/components/sections/faq';
+import Hero from '@/components/sections/hero';
+import IndustryRows from '@/components/sections/industry-rows';
+import PilotPath from '@/components/sections/pilot-path';
+import PlatformDiagram from '@/components/sections/platform-diagram';
+import PlatformPanels from '@/components/sections/platform-panels';
+import ServicesBand from '@/components/sections/services-band';
+import { ColumnGrid } from '@/components/ui/column-grid';
+import { Section } from '@/components/ui/section';
+import { SectionHeader } from '@/components/ui/section-header';
+import { TextLink } from '@/components/ui/text-link';
+import { faqs } from '@/content/faqs';
+import { securityPoints } from '@/content/site';
+import { faqLd, JsonLd } from '@/lib/structured-data';
 
-export const metadata: Metadata = {
-  title: 'Nexvect | AI-Powered Manufacturing Intelligence',
-  description:
-    'Nexvect builds AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance. Deploy on-prem, hybrid, or cloud.',
-  alternates: {
-    canonical: 'https://nexvect.com',
-  },
-  openGraph: {
-    url: 'https://nexvect.com',
-    title: 'Nexvect | AI-Powered Manufacturing Intelligence',
-    description:
-      'AI-enabled ecosystems for manufacturing—workforce monitoring, process compliance, and intelligent surveillance.',
-  },
-};
-
-
-export default async function Home() {
+export default function Home() {
   return (
     <>
-      <HeroSection />
-      <ServicesSection />
-      <CoreFeatures />
-      <BenefitsGrid />
-      <LeadershipSection />
-      <FaqAccordion />
+      <JsonLd data={faqLd(faqs)} />
+      <Hero />
+      <AtAGlance />
+      <PlatformDiagram />
+      <PlatformPanels />
+
+      <Section id="industries" name="Industries">
+        <SectionHeader
+          title="Set up for the questions your operation asks."
+          lead="The same platform, configured for how each kind of site works."
+        />
+        <IndustryRows />
+      </Section>
+
+      <Deployment>
+        <ColumnGrid items={securityPoints} />
+        <TextLink href="/platform/security" className="mt-2">
+          Security and deployment in detail
+        </TextLink>
+      </Deployment>
+
+      <PilotPath />
+      <ServicesBand />
+      <Faq />
     </>
   );
 }

@@ -1,74 +1,90 @@
-# AI SaaS Starter Template Kit for Next.js and Tailwind CSS
+# Nexvect website
 
-This is free and open source version of **AI Starter Kit** by [Next.js Templates](https://nextjstemplates.com) - A full-stack starter template kit for building AI-driven SaaS applications, crafted using **Next.js** and **Tailwind CSS**.
+Company site for Nexvect: AI for the factory floor (computer vision, IoT, cloud and cyber security).
 
-![AI Starter Kit](./ai-starter-kit.png)
+Next.js 15 (App Router), React 19, Tailwind CSS 4, Framer Motion.
 
-**AIStarterKit** includes ready-to-use core functionalities and integrations such as authentication, Stripe payment integration, database management, dashboards, and seamless AI API integration system. Allows you effortlessly build and launch AI-powered SaaS solutions for customers. Comes with examples - like generators for text, images, code, videos, and emails.
+## Run it
 
+```bash
+pnpm install
+pnpm dev
+```
 
-### Quick Links
+| Command | What it does |
+|---|---|
+| `pnpm build` / `pnpm start` | Production build and server |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript, no emit |
+| `pnpm check:links [url]` | Crawls a running copy of the site and fails on any broken page or internal link |
 
-- [✨ AI Starter Kit](https://nextjstemplates.com/templates/ai-starter-kit)
-- [🚀 View Demo](https://demo.aistarterkit.nextjstemplates.com/)
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, build and the link check on every push.
 
-If you are looking for AI SaaS Starter Kit, that can save you hundreds of hours and allow you to launch 100x faster, **AIStarterKit** is perfect choice for you
+## How the site is organised
 
-## Key Features
+**One platform, with modules.** Asset & Worker Tracking (tags, gateways, live map) is the core. Workforce
+Monitoring, Process Compliance and Surveillance & Security are camera modules on top. Professional services are
+sold separately.
 
-- **Next.js & Tailwind CSS:** Modern tech stack for fast, responsive, and scalable development with clean UI powered by Tailwind v4 and Next.js performance.
-- **AI Integration:** Plug-and-play access to GPT, Midjourney, and other APIs to build AI features like text, code, and image generation instantly.
-- **All Essential Integrations:** Come with all essential integrations like Stripe, NextAuth, and Drizzle ORM —skip setup and start shipping core AI SaaS features.
-- **Pre-built SaaS Pages:** Includes dashboard, auth, pricing, error, and blog pages—launch-ready and designed to save weeks of development time.
-- **Highly Customizable:** Modular code structure makes it easy to tweak layouts, replace logic, or add new features based on your product needs.
-- **One-click Deployment on Vercel and Others:** Deploy on Vercel, netlify and other PaaS with one-click. Simply add environment variables and hit deploy button.
-- **Lifetime Free Updates:** One-time purchase gives you ongoing updates—new features, improvements, and fixes without extra fees or monthly costs.
+| Path | What it holds |
+|---|---|
+| `src/content/nav.ts` | The site structure. Header, mobile menu, footer and sitemap are all generated from it. |
+| `src/content/platform.ts` | The core platform and its modules (`tier: 'core' \| 'module'`). |
+| `src/content/industries.ts` | Industry pages: use cases and which part of the platform answers each. |
+| `src/content/services.ts` | Professional services. |
+| `src/content/proof.ts` | Customers, quotes, certifications, hardware specs. **Empty on purpose**, see below. |
+| `src/content/site.ts`, `faqs.ts`, `team.ts`, `scenarios.ts` | Company facts, FAQ, founders, live-feed scenarios. |
+| `src/components/ui/` | Shared building blocks: `Section`, `SectionHeader`, `ColumnGrid`, `CheckList`, `LinkRows`, `SubNav`, `Callout`. |
+| `src/components/sections/` | Page sections assembled from those blocks. |
+| `src/components/feed/` | The code-drawn visuals: the floor scene and the four product visuals. |
+| `src/app/(site)/` | Routes. |
 
-| ✨ Features                         | 🎁 AIStarterKit Free                 | 🔥 AIStarterKit Pro                        |
-|----------------------------------|--------------------------------|--------------------------------------|
-| Next.js Pages                    | Static                         | Dynamic Boilerplate Template         |
-| Components                       | Limited                        | All According to Demo                |
-| AI Functionality                 | Demo Only                      | Included                             |
-| AI App Examples                  | 1 Example                      | All Examples (Same as Demo)          |
-| Integrations (DB, Auth, etc.)    | Not Included                   | Included                             |
-| Community Support                | Included                       | Included                             |
-| Premium Email Support            | Not Included                   | Included                             |
-| Lifetime Free Updates            | Included                       | Included
-  
-## Getting Started
+### Page templates
 
-We are using npm as our package manager.
+- **Overview** (`/platform`, `/industries`, `/services`): intro, the list, platform or deployment band, getting started.
+- **Detail** (`/platform/[slug]`, `/industries/[slug]`, `/services/[slug]`, `/platform/security`): intro, sticky
+  in-page navigation, sections in a fixed order. A section with no content is skipped, never reordered.
+- **Simple** (`/about`, `/contact`, `/privacy`, `/terms`).
 
-> To use Yarn or any other package manager, delete the `package-lock.json` file and run the below commands using the package manager of your choice.
+Adding a module, industry or service is one new object in its content file. The page, menu entry, footer link,
+sitemap entry and share image follow from it.
 
-1. Install dependencies
+### Layout rules
 
-   ```bash
-   npm install
-   ```
+- Section padding comes only from `Section`. Do not add vertical padding around it.
+- A section opens with `SectionHeader`; it sets the one gap between heading and content.
+- "A few things side by side" is always `ColumnGrid` (2, 3 or 4 columns).
+- Sub-headings use the `title` utility; headings use `display` with `text-d1` to `text-d4`.
+- The primary action is "Book a demo" everywhere (service pages use "Talk to us").
 
-2. Rename `.env.example` to `.env` and set the environment variables
+## Proof (customers, specs, certifications)
 
-3. Development server
+`src/content/proof.ts` starts empty. The logo bar under the hero, the certification row on the security page and
+the specification table on platform pages render nothing until it has entries. Add real content only; do not
+add placeholders. Company legal name, address and LinkedIn page go in `company` in `src/content/site.ts` and
+appear in the footer once set.
 
-   ```bash
-   npm run dev
-   ```
+## Contact form
 
-   Your app template should now be running on [http://localhost:3000](http://localhost:3000).
+The form posts to `/api/contact`, which sends an email through Resend (or SMTP as a fallback). Copy
+`.env.example` to `.env.local` and fill it in:
 
-   Additional commands:
+| Variable | Purpose |
+|---|---|
+| `RESEND_SECRET_KEY` | Resend API key |
+| `CONTACT_FROM_EMAIL` | Verified sender address |
+| `CONTACT_TO_EMAIL` | Where enquiries arrive (defaults to `info@nexvect.com`) |
 
-   ```bash
-   npm run build # Build the project
-   npm run start # Start the production server
-   ```
+Without these the form shows a clear "email is not set up" message instead of failing silently. The endpoint has a
+honeypot field and a small in-memory rate limit (5 messages per address per 10 minutes).
 
-## Features
+## Before launch
 
-- [Next.js](https://nextjs.org) App Router
-  - Advanced routing, SEO, and performance
-  - React Server Components (RSCs) and Server Actions for server-side rendering
-- [AI SDK](https://sdk.vercel.ai/docs)
-  - Unified API for generating text and tool calls with LLMs
-  - Supports OpenAI (default) and other model providers.
+Draft copy that needs a human review:
+
+- `src/content/team.ts`: founder bios, written from job titles.
+- `src/content/industries.ts`: all three industry pages.
+- `src/app/(site)/platform/security/page.tsx`: the security page.
+- `src/app/(site)/privacy/page.tsx` and `terms/page.tsx`: need a legal review. The terms name no company entity or governing law.
+
+The feed and product visuals are illustrations with made-up IDs and readings, and are labelled as such on the page.
