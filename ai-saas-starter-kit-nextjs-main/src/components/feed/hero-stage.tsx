@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
-import type { Scenario } from '@/content/scenarios';
+import type { ProductVisual as VisualId } from '@/content/platform';
+import type { ScenarioId } from '@/content/scenarios';
+import { cn } from '@/lib/utils';
 import ProductVisual from './product-visuals';
 
 /**
@@ -11,7 +13,29 @@ import ProductVisual from './product-visuals';
  * gateway rings. The layers shift against each other as the pointer moves.
  * On touch screens, small screens and with reduced motion it lies flat.
  */
-export default function HeroStage({ scenario, children }: { scenario: Scenario; children: ReactNode }) {
+/** The product visual that floats in front of the stage for each scenario. */
+const cardFor: Record<ScenarioId, VisualId> = {
+  climate: 'climate',
+  tags: 'livemap',
+  ppe: 'heatmap',
+  flow: 'heatmap',
+  sop: 'sop',
+  zones: 'perimeter',
+};
+
+export type StageToast = { title: string; detail: string; tone: 'ok' | 'alert' };
+
+export default function HeroStage({
+  scenarioId,
+  toast,
+  children,
+}: {
+  scenarioId: ScenarioId;
+  toast: StageToast;
+  children: ReactNode;
+}) {
+  const card = cardFor[scenarioId];
+  const alert = toast.tone === 'alert';
   const reduced = useReducedMotion();
   const [depth, setDepth] = useState(false);
 
@@ -72,39 +96,53 @@ export default function HeroStage({ scenario, children }: { scenario: Scenario; 
           {children}
         </div>
 
-        {/* Floating card: the live map */}
+        {/* Floating card: the product view that goes with the scenario on screen */}
         <motion.div
           aria-hidden
           style={depth ? { x: nearX, y: nearY, z: 80 } : undefined}
           className="absolute -top-[13%] -right-[9%] hidden w-[36%] xl:block"
         >
-          <div className="float-slow shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/15">
-            <ProductVisual id="livemap" />
+          <div className="float-slow">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={card}
+                initial={reduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/15"
+              >
+                <ProductVisual id={card} />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </motion.div>
 
         {/* Floating card: the alert for the scenario on screen */}
         <motion.div
           style={depth ? { x: nearX, y: nearY, z: 120 } : undefined}
-          className="absolute bottom-[14%] -left-[7%] hidden w-[15.5rem] sm:block"
+          className="absolute bottom-[14%] -left-[2%] hidden w-[15.5rem] sm:block"
         >
           <div className="float-slower">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={scenario.id}
+                key={`${scenarioId}-${toast.tone}`}
                 initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reduced ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-start gap-3 border border-alert/50 bg-hull/95 p-3.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] backdrop-blur"
+                className={cn(
+                  'flex items-start gap-3 border bg-hull/95 p-3.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] backdrop-blur',
+                  alert ? 'border-alert/50' : 'border-signal/40'
+                )}
               >
                 <span aria-hidden className="relative mt-1 flex size-2.5 shrink-0">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-alert opacity-70 motion-reduce:hidden" />
-                  <span className="relative size-2.5 rounded-full bg-alert" />
+                  {alert && <span className="absolute inset-0 animate-ping rounded-full bg-alert opacity-70 motion-reduce:hidden" />}
+                  <span className={cn('relative size-2.5 rounded-full', alert ? 'bg-alert' : 'bg-signal')} />
                 </span>
                 <span>
-                  <span className="block text-[0.9375rem] leading-snug font-semibold">{scenario.toast.title}</span>
-                  <span className="mt-0.5 block text-sm text-white/60">{scenario.toast.detail}</span>
+                  <span className="block text-[0.9375rem] leading-snug font-semibold">{toast.title}</span>
+                  <span className="mt-0.5 block text-sm text-white/60">{toast.detail}</span>
                 </span>
               </motion.div>
             </AnimatePresence>

@@ -18,7 +18,7 @@ export default function Footer() {
             <Wordmark />
           </Link>
           <p className="mt-6 max-w-[30ch] text-[0.9375rem] text-white/60">
-            Live tracking, safety, compliance and security for industrial sites.
+            Environmental and temperature monitoring, tracking and camera AI for industrial sites.
           </p>
           <a href={`mailto:${site.email}`} className={`${linkClass} mt-6 inline-block text-[0.9375rem]`}>
             {site.email}

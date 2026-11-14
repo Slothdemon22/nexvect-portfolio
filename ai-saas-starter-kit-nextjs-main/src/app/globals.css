@@ -164,6 +164,10 @@
   50% { transform: translateY(-9px); }
 }
 
+@keyframes fan {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes tab-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -187,6 +191,12 @@
 
 .marquee {
   animation: marquee 48s linear infinite;
+}
+
+.fan-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fan 1.8s linear infinite;
 }
 
 .float-slow {
@@ -233,6 +243,7 @@
   .hero-fade,
   .marquee,
   .float-slow,
+  .fan-spin,
   .float-slower,
   .feed-cover,
   .feed-scanline,

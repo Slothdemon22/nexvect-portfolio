@@ -20,22 +20,73 @@ export type Industry = {
 };
 
 const tracking = '/platform/tracking';
+const sensors = '/platform/environmental-monitoring';
 
 /**
  * DRAFT COPY: written only from capabilities described elsewhere on the site
- * (tag tracking, environmental readings, alerts, the camera modules). It makes
+ * (environmental and temperature sensors, alerts, tag tracking, the camera modules). It makes
  * no regulatory or performance claims. Review before launch.
  */
 export const industries: Industry[] = [
+  {
+    slug: 'cold-chain-pharma',
+    name: 'Cold chain & pharma',
+    line: 'Temperature in every room on record, and an alert the moment a reading drifts.',
+    summary:
+      'Temperature sensors report from stores and cold rooms. Environmental sensors travel with stock and report where they are. Camera modules verify handling procedures.',
+    glyph: 'cold',
+    interest: 'environment',
+    scenarios: ['climate', 'sop', 'zones'],
+    useCases: [
+      {
+        title: 'Monitor temperature in every room and store',
+        body: 'A temperature sensor in each space reports continuously. Environmental sensors travel with stock and report where they are.',
+        answer: 'Temperature sensors',
+        href: sensors,
+      },
+      {
+        title: 'Be told when a reading goes out of range',
+        body: 'Set rules on readings. The right person is alerted when a value crosses the limit you chose.',
+        answer: 'Alerts',
+        href: sensors,
+      },
+      {
+        title: 'Keep a record of every reading',
+        body: 'Readings from every tag are kept as data that can be searched, charted and exported.',
+        answer: 'Records',
+        href: sensors,
+      },
+      {
+        title: 'Locate stock and equipment',
+        body: 'Asset tags show which room each tagged item is in, without a manual search.',
+        answer: 'Asset tags',
+        href: tracking,
+      },
+      {
+        title: 'Verify handling procedures',
+        body: 'Each step of a procedure is confirmed on camera as it is performed, with evidence kept for audits.',
+        answer: 'Process Compliance',
+        href: '/platform/process-compliance',
+      },
+      {
+        title: 'Control who enters storage areas',
+        body: 'Restricted rooms are watched continuously, with an alert on entry outside what is permitted.',
+        answer: 'Surveillance & Security',
+        href: '/platform/surveillance-security',
+      },
+    ],
+    platform: ['environmental-monitoring', 'tracking', 'process-compliance'],
+    services: ['iot', 'cyber-security'],
+  },
   {
     slug: 'manufacturing',
     name: 'Manufacturing',
     line: 'Where people and tools are, and whether the line runs to procedure.',
     summary:
-      'A live map of the plant from tags and gateways, with camera modules that check safety gear, verify procedures and watch hazardous zones.',
+      'Temperature and conditions at machines and stores, a live map of people and assets, and camera modules that check safety gear, verify procedures and watch hazardous zones.',
     glyph: 'factory',
     interest: 'tracking',
-    scenarios: ['tags', 'ppe', 'sop', 'zones', 'flow'],
+    scenarios: ['climate', 'tags', 'ppe', 'sop', 'zones'],
     useCases: [
       {
         title: 'Find tools, jigs and work-in-progress',
@@ -51,9 +102,9 @@ export const industries: Industry[] = [
       },
       {
         title: 'Watch conditions at machines and stores',
-        body: 'Environmental tags send temperature and other readings from wherever they are placed.',
-        answer: 'Environmental tags',
-        href: tracking,
+        body: 'Environmental and temperature sensors report from wherever they are placed, with an alert when a reading crosses its limit.',
+        answer: 'Environmental monitoring',
+        href: sensors,
       },
       {
         title: 'Check helmets, vests and safety gear',
@@ -74,7 +125,7 @@ export const industries: Industry[] = [
         href: '/platform/surveillance-security',
       },
     ],
-    platform: ['tracking', 'workforce-monitoring', 'process-compliance', 'surveillance-security'],
+    platform: ['environmental-monitoring', 'tracking', 'process-compliance', 'surveillance-security'],
     services: ['computer-vision', 'iot'],
   },
   {
@@ -82,11 +133,17 @@ export const industries: Industry[] = [
     name: 'Warehousing & logistics',
     line: 'Every pallet, cage and vehicle on the map, and every person accounted for.',
     summary:
-      'Tags on stock, equipment and staff show where everything is across the site. Camera modules add visibility of queues and control of docks and gates.',
+      'Sensors watch temperature in stores and with stock in transit. Tags show where stock, equipment and staff are, and camera modules cover queues, docks and gates.',
     glyph: 'warehouse',
     interest: 'tracking',
-    scenarios: ['tags', 'flow', 'zones'],
+    scenarios: ['climate', 'tags', 'flow', 'zones'],
     useCases: [
+      {
+        title: 'Watch temperature in stores and in transit',
+        body: 'Temperature sensors cover each store. Environmental sensors ride with stock and report the reading and where it was taken.',
+        answer: 'Environmental monitoring',
+        href: sensors,
+      },
       {
         title: 'Locate pallets, cages and equipment',
         body: 'Asset tags show the current position of each tagged item, and where it was last seen if it has left coverage.',
@@ -118,58 +175,8 @@ export const industries: Industry[] = [
         href: '/platform/surveillance-security',
       },
     ],
-    platform: ['tracking', 'workforce-monitoring', 'surveillance-security'],
+    platform: ['environmental-monitoring', 'tracking', 'surveillance-security'],
     services: ['iot', 'cloud'],
-  },
-  {
-    slug: 'cold-chain-pharma',
-    name: 'Cold chain & pharma',
-    line: 'Temperature in every room on record, and an alert the moment a reading drifts.',
-    summary:
-      'Environmental tags report temperature from stores and cold rooms as live telemetry. Asset tags locate stock and equipment, and camera modules verify handling procedures.',
-    glyph: 'cold',
-    interest: 'tracking',
-    scenarios: ['tags', 'sop', 'zones'],
-    useCases: [
-      {
-        title: 'Monitor temperature in every room and store',
-        body: 'An environmental tag in each space sends its readings along with its position on the map.',
-        answer: 'Environmental tags',
-        href: tracking,
-      },
-      {
-        title: 'Be told when a reading goes out of range',
-        body: 'Set rules on readings. The right person is alerted when a value crosses the limit you chose.',
-        answer: 'Alerts',
-        href: tracking,
-      },
-      {
-        title: 'Keep a record of every reading',
-        body: 'Readings from every tag are kept as data that can be searched, charted and exported.',
-        answer: 'Telemetry',
-        href: tracking,
-      },
-      {
-        title: 'Locate stock and equipment',
-        body: 'Asset tags show which room each tagged item is in, without a manual search.',
-        answer: 'Asset tags',
-        href: tracking,
-      },
-      {
-        title: 'Verify handling procedures',
-        body: 'Each step of a procedure is confirmed on camera as it is performed, with evidence kept for audits.',
-        answer: 'Process Compliance',
-        href: '/platform/process-compliance',
-      },
-      {
-        title: 'Control who enters storage areas',
-        body: 'Restricted rooms are watched continuously, with an alert on entry outside what is permitted.',
-        answer: 'Surveillance & Security',
-        href: '/platform/surveillance-security',
-      },
-    ],
-    platform: ['tracking', 'process-compliance', 'surveillance-security'],
-    services: ['iot', 'cyber-security'],
   },
 ];
 

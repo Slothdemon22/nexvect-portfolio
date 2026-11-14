@@ -4,8 +4,12 @@ export const faqs = [
     a: 'We build AI-enabled solutions for manufacturing and industrial operations, including facilities that need safety monitoring, process compliance and real-time operational visibility.',
   },
   {
+    q: 'What is the difference between the two sensors?',
+    a: 'The environmental sensor sends temperature together with signal strength (RSSI) and location, so you know the reading and where it was taken. The temperature sensor is dedicated to temperature alone. Both report through the same gateways to the same live view.',
+  },
+  {
     q: 'How does tag tracking work?',
-    a: 'A tag is placed on an asset or worn by a worker, and gateways across the site detect it. Each tag is also a sensor, so it sends telemetry such as location, signal strength (RSSI) and, for environmental tags, temperature. All of it appears on a live map of the site.',
+    a: 'A tag is placed on an asset or worn by a worker, and gateways across the site detect it. Each tag sends telemetry such as location and signal strength (RSSI), and it appears on a live map of the site alongside the environmental sensors.',
   },
   {
     q: 'Can Nexvect work with our existing cameras and sensors?',

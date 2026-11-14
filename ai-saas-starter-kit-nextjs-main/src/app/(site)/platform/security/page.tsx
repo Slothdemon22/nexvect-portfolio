@@ -25,8 +25,8 @@ export const metadata: Metadata = {
  */
 const collected = [
   {
-    title: 'Tag telemetry',
-    body: 'Tags send their position, signal strength (RSSI) and sensor readings such as temperature, through the gateways on your site.',
+    title: 'Sensor and tag telemetry',
+    body: 'Sensors send temperature, and environmental sensors and tags also send signal strength (RSSI) and location, through the gateways on your site.',
   },
   {
     title: 'Camera video',
@@ -54,7 +54,7 @@ export default function SecurityPage() {
       <PageIntro
         crumbs={[{ href: '/platform', label: 'Platform' }, { label: 'Security & deployment' }]}
         title="Your data stays where you decide."
-        lead="Nexvect puts tags, gateways and cameras on your network. This page sets out where their data is processed, where it is stored and who can see it."
+        lead="Nexvect puts sensors, gateways and cameras on your network. This page sets out where their data is processed, where it is stored and who can see it."
       >
         <ButtonLink href="/contact?interest=security">Talk to us about security</ButtonLink>
       </PageIntro>

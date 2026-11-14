@@ -16,13 +16,16 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 });
 
-const title = 'Nexvect | Live tracking and AI for industrial sites';
+const title = 'Nexvect | Environmental and temperature monitoring for industrial sites';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: title, template: '%s | Nexvect' },
   description: site.description,
   keywords: [
+    'temperature monitoring',
+    'environmental sensors',
+    'cold chain monitoring',
     'asset tracking',
     'worker tracking',
     'AI manufacturing',

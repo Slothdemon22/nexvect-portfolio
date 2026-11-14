@@ -5,10 +5,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { scenarios, type ScenarioId } from '@/content/scenarios';
 import { Pause, Play } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import ClimateScene from './climate-scene';
 import FloorScene from './floor-scene';
 import HeroStage from './hero-stage';
 
-const HOLD_MS = 7000;
+const DEFAULT_HOLD_MS = 7000;
+const SCENE_CLASS =
+  'block h-auto w-[190%] max-w-none transition-transform duration-700 ease-out max-sm:translate-x-(--pan) sm:w-full';
 
 function useClock() {
   const [now, setNow] = useState<string | null>(null);
@@ -22,8 +25,9 @@ function useClock() {
 }
 
 /**
- * The live feed: the floor scene inside a camera frame, with tabs that switch
- * what the system is looking for. Sits on dark grounds only.
+ * The live feed: a scene inside a monitor frame, with tabs that switch what
+ * the system is looking at. The climate scenario has its own scene; the rest
+ * share the factory floor. Sits on dark grounds only.
  */
 export default function ScenarioFeed({
   ids,
@@ -51,10 +55,17 @@ export default function ScenarioFeed({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduced = useReducedMotion();
   const clock = useClock();
+  // The climate scene reports when its cold room crosses the limit, so the stage can show the alert at that moment.
+  const [climateAlert, setClimateAlert] = useState(false);
 
   const active = list.find((s) => s.id === activeId) ?? list[0];
   const index = list.indexOf(active);
   const cycling = auto && inView && !reduced && list.length > 1;
+  const holdMs = active.hold ? active.hold * 1000 : DEFAULT_HOLD_MS;
+  const toast =
+    active.id === 'climate' && !climateAlert
+      ? { title: 'All sensors in range', detail: '3 sensors reporting', tone: 'ok' as const }
+      : { ...active.toast, tone: 'alert' as const };
 
   useEffect(() => {
     const el = rootRef.current;
@@ -69,9 +80,9 @@ export default function ScenarioFeed({
     const id = window.setTimeout(() => {
       setBooting(false);
       setActiveId(list[(index + 1) % list.length].id);
-    }, HOLD_MS + (booting ? 1000 : 0));
+    }, holdMs + (booting ? 1000 : 0));
     return () => window.clearTimeout(id);
-  }, [cycling, index, list, booting]);
+  }, [cycling, index, list, booting, holdMs]);
 
   const choose = (i: number, focus = false) => {
     setAuto(false);
@@ -96,11 +107,11 @@ export default function ScenarioFeed({
           // The scene is zoomed on small screens; --pan slides it to where the action is.
           style={{ '--pan': `${active.pan}%` } as CSSProperties}
         >
-          <FloorScene
-            scenario={active.id}
-            boot={booting}
-            className="block h-auto w-[190%] max-w-none transition-transform duration-700 ease-out max-sm:translate-x-(--pan) sm:w-full"
-          />
+          {active.id === 'climate' ? (
+            <ClimateScene boot={booting} onAlert={setClimateAlert} className={SCENE_CLASS} />
+          ) : (
+            <FloorScene scenario={active.id} boot={booting} className={SCENE_CLASS} />
+          )}
           <div className="osd pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-hull/80 to-transparent px-3.5 pt-3.5 pb-6 text-white/80">
             <span className="whitespace-pre">{active.cam}</span>
             <span className="flex items-center gap-2">
@@ -129,7 +140,13 @@ export default function ScenarioFeed({
 
   return (
     <div ref={rootRef} className={cn('min-w-0', className)}>
-      {stage ? <HeroStage scenario={active}>{frame}</HeroStage> : frame}
+      {stage ? (
+        <HeroStage scenarioId={active.id} toast={toast}>
+          {frame}
+        </HeroStage>
+      ) : (
+        frame
+      )}
 
       {list.length > 1 && (
         <div
@@ -165,7 +182,7 @@ export default function ScenarioFeed({
                     key={`${s.id}-${cycling}`}
                     aria-hidden
                     className="absolute inset-x-0 -top-px h-0.5 origin-left bg-signal"
-                    style={cycling ? { animation: `tab-progress ${HOLD_MS}ms linear both` } : undefined}
+                    style={cycling ? { animation: `tab-progress ${holdMs}ms linear both` } : undefined}
                   />
                 )}
               </button>

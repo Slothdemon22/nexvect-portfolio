@@ -1,18 +1,18 @@
 import { cn } from '@/lib/utils';
 
 const events: { text: string; alert?: boolean }[] = [
+  { text: 'T-01  cold room 1  3.8°C' },
+  { text: 'E-03  dry store  21.4°C  -63 dBm' },
+  { text: 'T-05  chiller 2  9.1°C  above limit', alert: true },
+  { text: 'GW-2  online' },
+  { text: 'E-04  pallet, dock  14.6°C  -61 dBm' },
+  { text: 'T-02  freezer  -18.4°C' },
+  { text: 'E-06  loading bay  17.9°C  -70 dBm' },
+  { text: 'T-01  door open 9 s', alert: true },
   { text: 'W-014  zone A  -58 dBm' },
   { text: 'A-207  rack 3  -64 dBm' },
-  { text: 'E-03  38.2°C  high', alert: true },
-  { text: 'GW-2  online' },
-  { text: 'W-022  zone B  -61 dBm' },
+  { text: 'GW-3  online' },
   { text: 'SOP-114  step 4 verified' },
-  { text: 'station B  queue building', alert: true },
-  { text: 'A-112  dispatch  -71 dBm' },
-  { text: 'zone B  clear' },
-  { text: 'W-031  aisle 2  -66 dBm' },
-  { text: 'E-01  21.4°C' },
-  { text: 'GW-4  online' },
 ];
 
 /** A running strip of simulated telemetry under the hero. Decorative: hidden from assistive tech. */

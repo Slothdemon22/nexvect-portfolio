@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * One code-drawn visual per product. Each shows the product's own output
- * rather than a generic illustration: a live tag map, a floor heat-map, a
+ * rather than a generic illustration: a sensor board, a live tag map, a floor heat-map, a
  * verified SOP run and a site perimeter plan.
  */
 
@@ -36,6 +36,112 @@ function Label({
         {text}
       </text>
     </g>
+  );
+}
+
+/* ───────── Environmental monitoring: every sensor on one screen ───────── */
+
+type BoardSensor = {
+  id: string;
+  kind: 'temp' | 'env';
+  place: string;
+  value: string;
+  rssi?: string;
+  /** Shape of the sparkline: where it sits (0 to 1) and whether it climbs at the end. */
+  level: number;
+  alert?: boolean;
+};
+
+const BOARD: BoardSensor[] = [
+  { id: 'T-01', kind: 'temp', place: 'cold room 1', value: '3.8°C', level: 0.35 },
+  { id: 'T-02', kind: 'temp', place: 'freezer', value: '-18.4°C', level: 0.5 },
+  { id: 'E-03', kind: 'env', place: 'dry store', value: '21.4°C', rssi: '-63 dBm', level: 0.45 },
+  { id: 'E-04', kind: 'env', place: 'pallet, dock', value: '14.6°C', rssi: '-61 dBm', level: 0.3 },
+  { id: 'T-05', kind: 'temp', place: 'chiller 2', value: '9.1°C', level: 0.3, alert: true },
+  { id: 'E-06', kind: 'env', place: 'loading bay', value: '17.9°C', rssi: '-70 dBm', level: 0.55 },
+];
+
+/** A repeatable wobble for sparklines, so server and browser draw the same line. */
+function spark(seed: number, level: number, climb: boolean, x: number, y: number, w: number, h: number) {
+  const n = 28;
+  return Array.from({ length: n }, (_, i) => {
+    const wobble = 0.09 * Math.sin(i * 0.9 + seed) + 0.05 * Math.sin(i * 2.3 + seed * 2);
+    const rise = climb ? Math.max(0, (i - n * 0.55) / (n * 0.45)) ** 1.4 * 0.62 : 0;
+    const v = Math.min(1, Math.max(0, level + wobble + rise));
+    return `${(x + (i / (n - 1)) * w).toFixed(1)},${(y + h - v * h).toFixed(1)}`;
+  }).join(' ');
+}
+
+function SensorGlyph({ kind, x, y, color }: { kind: 'temp' | 'env'; x: number; y: number; color: string }) {
+  return kind === 'temp' ? (
+    <g>
+      <circle cx={x} cy={y} r={5.5} fill="none" stroke={color} strokeWidth={1.75} />
+      <circle cx={x} cy={y} r={1.75} fill={color} />
+    </g>
+  ) : (
+    <g>
+      <path d={`M${x + 3},${y - 5} V${y - 11}`} stroke={color} strokeWidth={1.75} />
+      <rect x={x - 5} y={y - 5} width={10} height={10} rx={1.5} fill="none" stroke={color} strokeWidth={1.75} />
+    </g>
+  );
+}
+
+function ClimateBoard() {
+  const tw = 186;
+  const th = 110;
+  return (
+    <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="A board of six sensors with their current temperature and trend. Environmental sensors also show signal strength. One temperature sensor is above its limit and highlighted.">
+      <rect width={640} height={400} fill="#0a1530" />
+
+      {BOARD.map((s, i) => {
+        const x = 24 + (i % 2) * (tw + 12);
+        const y = 26 + Math.floor(i / 2) * (th + 12);
+        const color = s.alert ? ALERT : SIGNAL;
+        return (
+          <g key={s.id}>
+            <rect x={x} y={y} width={tw} height={th} fill={HULL} stroke={s.alert ? ALERT : FAINT} strokeWidth={s.alert ? 1.5 : 1} />
+            <SensorGlyph kind={s.kind} x={x + 18} y={y + 20} color={color} />
+            <text x={x + 32} y={y + 24.5} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="#fff">{s.id}</text>
+            <text x={x + tw - 12} y={y + 24.5} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.55)">{s.place}</text>
+            <text x={x + 12} y={y + 62} fontSize={24} fontFamily={MONO} fontWeight={700} fill={s.alert ? ALERT : '#fff'}>{s.value}</text>
+            <text x={x + tw - 12} y={y + 62} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={s.alert ? ALERT : 'rgba(255,255,255,0.6)'}>
+              {s.alert ? 'above limit' : (s.rssi ?? '')}
+            </text>
+            {s.alert && <path d={`M${x + 12},${y + 84} H${x + tw - 12}`} stroke={ALERT} strokeOpacity={0.7} strokeDasharray="4 4" />}
+            <polyline points={spark(i + 1, s.level, Boolean(s.alert), x + 12, y + 74, tw - 24, 26)} fill="none" stroke={color} strokeWidth={1.5} />
+          </g>
+        );
+      })}
+
+      {/* Detail: the sensor that needs attention */}
+      <g>
+        <text x={432} y={40} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="#fff">T-05 chiller 2</text>
+        <text x={616} y={40} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.5)">last 24 h</text>
+        <rect x={432} y={52} width={184} height={128} fill={HULL} stroke={FAINT} />
+        <rect x={432} y={110} width={184} height={46} fill={SIGNAL} fillOpacity={0.06} />
+        <path d="M432,110 H616" stroke={ALERT} strokeDasharray="5 4" />
+        <text x={438} y={104} fontSize={10.5} fontFamily={MONO} fill={ALERT}>limit 8.0°C</text>
+        <polyline points={spark(5, 0.3, true, 438, 62, 172, 108)} fill="none" stroke={SIGNAL} strokeWidth={2} />
+        <polyline points={spark(5, 0.3, true, 438, 62, 172, 108)} fill="none" stroke={ALERT} strokeWidth={2} clipPath="url(#board-over-limit)" />
+        <clipPath id="board-over-limit">
+          <rect x={432} y={52} width={184} height={58} />
+        </clipPath>
+        <circle cx={610} cy={78} r={8} fill="none" stroke={ALERT} strokeWidth={1.5} className="pulse-ring" />
+      </g>
+      {[
+        ['Sensors', '6 reporting', 'ok'],
+        ['In range', '5', 'ok'],
+        ['Above limit', '1, chiller 2', 'alert'],
+        ['Alert sent', 'to shift supervisor', 'ok'],
+      ].map(([k, v, tone], i) => (
+        <g key={k}>
+          <path d={`M432,${206 + i * 42} H616`} stroke={FAINT} />
+          <text x={432} y={231 + i * 42} fontSize={11.5} fontFamily={MONO} fill="rgba(255,255,255,0.55)">{k}</text>
+          <text x={616} y={231 + i * 42} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={tone === 'alert' ? ALERT : '#fff'}>{v}</text>
+        </g>
+      ))}
+      <path d="M432,374 H616" stroke={FAINT} />
+    </svg>
   );
 }
 
@@ -87,7 +193,7 @@ const TELEMETRY = [
   { id: 'W-014', kind: 'worker tag', zone: 'Production', value: '-58 dBm' },
   { id: 'A-207', kind: 'asset tag', zone: 'Warehouse', value: '-64 dBm' },
   { id: 'A-112', kind: 'asset tag', zone: 'Dispatch', value: '-71 dBm' },
-  { id: 'E-03', kind: 'env tag', zone: 'Cold room', value: '9.8°C', alert: true },
+  { id: 'E-03', kind: 'env sensor', zone: 'Cold room', value: '9.8°C', alert: true },
 ];
 
 function LiveMap() {
@@ -154,7 +260,7 @@ function LiveMap() {
         <TagMark kind="asset" x={458} y={334} />
         <text x={472} y={338}>asset tag</text>
         <TagMark kind="env" x={458} y={354} />
-        <text x={472} y={358}>environmental tag</text>
+        <text x={472} y={358}>environmental sensor</text>
         <rect x={453} y={369} width={10} height={10} transform="rotate(45 458 374)" fill="#0a1530" stroke="#fff" strokeWidth={1.5} />
         <text x={472} y={378}>gateway</text>
       </g>
@@ -369,6 +475,7 @@ function Perimeter() {
 }
 
 const visuals: Record<VisualId, { osd: string; render: () => React.ReactNode }> = {
+  climate: { osd: 'SENSORS  ALL SITES  LIVE', render: ClimateBoard },
   livemap: { osd: 'LIVE MAP  ALL TAGS', render: LiveMap },
   heatmap: { osd: 'FLOOR  LINE 2  LAST 60 MIN', render: Heatmap },
   sop: { osd: 'COMPLIANCE  RUN RECORD', render: SopRun },

@@ -110,7 +110,7 @@ export default async function PlatformItemPage({ params }: Props) {
       )}
 
       <Section id="related" name="Related" className="border-t border-ink/15">
-        <SectionHeader size="d3" title={isCore ? 'Add camera modules to the platform.' : 'The rest of the platform.'} />
+        <SectionHeader size="d3" title={isCore ? 'Add tracking and camera modules.' : 'The rest of the platform.'} />
         <ColumnGrid
           items={others.map((p) => ({
             meta: p.tier === 'core' ? 'Core' : 'Module',

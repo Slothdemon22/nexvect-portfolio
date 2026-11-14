@@ -4,6 +4,7 @@ import { Section } from '@/components/ui/section';
 import { SectionHeader } from '@/components/ui/section-header';
 import { TextLink } from '@/components/ui/text-link';
 import { core, modules, type PlatformItem } from '@/content/platform';
+import { cn } from '@/lib/utils';
 
 /** The core platform: the one large panel. */
 export function CorePanel() {
@@ -15,7 +16,7 @@ export function CorePanel() {
         <p className="mt-5 text-white/70">{core.summary}</p>
         <CheckList items={core.points} onDark className="mt-7" />
         <TextLink href={`/platform/${core.slug}`} onDark className="mt-9">
-          Explore tracking
+          Explore environmental monitoring
         </TextLink>
       </div>
       <ProductVisual id={core.visual} className="lg:col-span-6" />
@@ -23,10 +24,10 @@ export function CorePanel() {
   );
 }
 
-/** The camera modules: smaller, equal panels that sit under the core. */
+/** The modules (tracking and camera AI): smaller, equal panels that sit under the core. */
 export function ModuleGrid({ items = modules }: { items?: PlatformItem[] }) {
   return (
-    <ul className="grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+    <ul className={cn('grid gap-x-6 gap-y-14 md:grid-cols-2', items.length % 2 === 1 && 'lg:grid-cols-3')}>
       {items.map((m) => (
         <li key={m.slug} className="flex flex-col">
           <ProductVisual id={m.visual} />
@@ -48,8 +49,8 @@ export default function PlatformPanels({ heading = true }: { heading?: boolean }
       {heading && (
         <SectionHeader
           onDark
-          title="One platform. Add modules as you need them."
-          lead="Start with tracking: every worker, asset and reading on one live map. Add camera modules for the questions tags cannot answer."
+          title="One platform. Start with the readings that matter."
+          lead="Begin with environmental and temperature monitoring. Add tracking and camera modules to the same gateways when you need them."
           action={
             <TextLink href="/platform" onDark>
               Platform overview
@@ -63,7 +64,7 @@ export default function PlatformPanels({ heading = true }: { heading?: boolean }
       <div className="mt-20 border-t border-white/20 pt-10 lg:mt-28 lg:pt-14">
         <div className="mb-12 max-w-[40rem]">
           <p className="text-sm font-medium text-signal">Modules</p>
-          <h3 className="display mt-4 text-d3">Camera AI on the CCTV you already own.</h3>
+          <h3 className="display mt-4 text-d3">Tracking and camera AI, on the same platform.</h3>
         </div>
         <ModuleGrid />
       </div>

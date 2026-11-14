@@ -1,11 +1,11 @@
 import type { ScenarioId } from './scenarios';
 import type { InterestId } from './site';
 
-export type ProductVisual = 'livemap' | 'heatmap' | 'sop' | 'perimeter';
+export type ProductVisual = 'climate' | 'livemap' | 'heatmap' | 'sop' | 'perimeter';
 
 export type PlatformItem = {
   slug: string;
-  /** The core is the tag-tracking platform; modules add camera AI on top of it. */
+  /** The core is environmental and temperature monitoring; modules add tracking and camera AI on top of it. */
   tier: 'core' | 'module';
   name: string;
   /** One line, used in lists and metadata. */
@@ -34,16 +34,84 @@ export type PlatformItem = {
 
 export const platform: PlatformItem[] = [
   {
-    slug: 'tracking',
+    slug: 'environmental-monitoring',
     tier: 'core',
+    name: 'Environmental & Temperature Monitoring',
+    line: 'Every reading on record, and an alert the moment one drifts.',
+    summary:
+      'Wireless sensors report temperature from wherever they are placed. Gateways pass every reading to one live view, so a problem is seen while there is still time to act.',
+    points: [
+      'Environmental sensors that send temperature, signal strength (RSSI) and location',
+      'Dedicated temperature sensors for rooms, stores and equipment',
+      'Limits you set, and an alert the moment a reading crosses one',
+    ],
+    visual: 'climate',
+    scenarios: ['climate'],
+    interest: 'environment',
+    detectsLabel: 'What it measures',
+    detects: [
+      'Temperature in rooms, stores, cold rooms and at machines',
+      'Temperature that travels with stock, on a sensor that moves with it',
+      'Where each environmental sensor is, from the gateways that hear it',
+      'Signal strength (RSSI) from each sensor to each gateway in range',
+      'Readings that cross a limit you set, and how long they stay there',
+      'Sensors that go quiet',
+    ],
+    kinds: {
+      name: 'The sensors',
+      title: 'Two sensors, one view.',
+      items: [
+        {
+          title: 'Environmental sensor',
+          body: 'Sends temperature together with signal strength (RSSI) and location, so you know the reading and where it was taken. It can stay in one place or travel with stock.',
+        },
+        {
+          title: 'Temperature sensor',
+          body: 'Dedicated to temperature. Placed in a room, a store or on equipment, it reports that one reading and nothing else.',
+        },
+        {
+          title: 'Gateway',
+          body: 'Installed across the site. It hears every sensor in range and passes the readings on to the platform.',
+        },
+      ],
+    },
+    outputs: [
+      {
+        title: 'Live view',
+        body: 'Every sensor on one screen with its current reading and the trend behind it.',
+      },
+      {
+        title: 'Alerts',
+        body: 'Set a limit for a room or a sensor. The right person is told when a reading crosses it.',
+      },
+      {
+        title: 'Records',
+        body: 'Every reading is kept as data you can search, chart and export.',
+      },
+    ],
+    needsTitle: 'What goes on site.',
+    needs: [
+      'Sensors for the rooms, equipment and stock you want to watch',
+      'Gateways within range of them',
+      'The limits each space should stay within',
+    ],
+    note: {
+      title: 'Two kinds of sensor, on purpose',
+      body: 'Use a temperature sensor where the reading is all you need. Use an environmental sensor where it also matters where the reading was taken, such as stock that moves.',
+    },
+    services: ['iot', 'cloud'],
+  },
+  {
+    slug: 'tracking',
+    tier: 'module',
     name: 'Asset & Worker Tracking',
     line: 'Know where every person, asset and reading is, on one live map.',
     summary:
-      'Tags on workers, assets and equipment are detected by gateways across the site. Each tag is also a sensor, so position and readings arrive together as live telemetry.',
+      'Tags on workers and assets are detected by the same gateways that hear your sensors. Position arrives as live telemetry and appears on one map of the site.',
     points: [
       'Live position of people and assets on a map of the whole site',
-      'Worker, asset and environmental tags read by the same gateways',
-      'Telemetry from every tag: location, signal strength (RSSI), temperature and more',
+      'Worker and asset tags read by the same gateways as the sensors',
+      'Telemetry from every tag: location and signal strength (RSSI)',
     ],
     visual: 'livemap',
     scenarios: ['tags'],
@@ -52,14 +120,14 @@ export const platform: PlatformItem[] = [
     detects: [
       'Where each worker is, by zone and on the map',
       'Where each tagged asset is, and where it was last seen',
-      'Temperature and other conditions wherever an environmental tag is placed',
+      'Readings from environmental sensors, shown on the same map',
       'Signal strength (RSSI) from every tag to every gateway in range',
       'Movement between zones over a shift',
       'Tags that go quiet or leave the covered area',
     ],
     kinds: {
       name: 'The tags',
-      title: 'One tag, three jobs.',
+      title: 'Tags for people and assets, on the same map as your sensors.',
       items: [
         {
           title: 'Worker tag',
@@ -70,15 +138,15 @@ export const platform: PlatformItem[] = [
           body: 'Attached to tools, equipment, pallets and materials. Reports location and RSSI, so nothing has to be searched for.',
         },
         {
-          title: 'Environmental tag',
-          body: 'Placed in rooms, on machines or with stock. Sends temperature, RSSI and other readings along with its position.',
+          title: 'Environmental sensor',
+          body: 'From the core platform. Its temperature, signal strength and location appear on the same live map as your tags.',
         },
       ],
     },
     outputs: [
       {
         title: 'Live map',
-        body: 'The entire site on one screen, with every worker, asset and environmental tag at its current position.',
+        body: 'The entire site on one screen, with every worker, asset and environmental sensor at its current position.',
       },
       {
         title: 'Telemetry stream',
@@ -96,8 +164,8 @@ export const platform: PlatformItem[] = [
       'A floor plan, so gateways and zones can be placed on the map',
     ],
     note: {
-      title: 'A tag is also a sensor',
-      body: 'Tags do more than announce that they are there. Each one sends telemetry, so the same hardware that locates an asset can also report the conditions around it.',
+      title: 'One set of gateways',
+      body: 'Tags report through the gateways already installed for your sensors. Adding tracking to a monitored site means adding tags, not a second network.',
     },
     services: ['iot', 'cloud'],
   },

@@ -2,7 +2,7 @@ import ScenarioFeed from '@/components/feed/scenario-feed';
 import { ButtonLink } from '@/components/ui/button';
 import TelemetryTicker from './telemetry-ticker';
 
-const lines = ['Every worker,', 'every asset,', 'every reading.', 'One live map.'];
+const lines = ['Every degree,', 'every room,', 'every minute.', 'On one screen.'];
 
 export default function Hero() {
   return (
@@ -14,7 +14,7 @@ export default function Hero() {
               <span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-70 motion-reduce:hidden" />
               <span className="relative size-2 rounded-full bg-signal" />
             </span>
-            Asset and worker tracking, live
+            Environmental and temperature monitoring, live
           </p>
 
           {/* Four fixed lines, sized so the longest always fits the column. Each rises into place on load. */}
@@ -29,8 +29,8 @@ export default function Hero() {
           </h1>
 
           <p className="hero-fade mt-7 max-w-[44ch] text-lead text-white/70" style={{ animationDelay: '0.5s' }}>
-            Tags on people, assets and equipment report through gateways as live telemetry. The cameras you already
-            own add safety, compliance and security on top.
+            Environmental and temperature sensors report through gateways to one live view. Set a limit, and know
+            the moment a reading crosses it.
           </p>
           <div className="hero-fade mt-9 flex flex-wrap gap-3" style={{ animationDelay: '0.62s' }}>
             <ButtonLink href="/contact">Book a demo</ButtonLink>
@@ -40,7 +40,14 @@ export default function Hero() {
           </div>
         </div>
 
-        <ScenarioFeed autoplay boot stage className="lg:col-span-7 lg:pl-6" />
+        {/* Five views in the hero; flow analysis lives on the Workforce Monitoring page. */}
+        <ScenarioFeed
+          ids={['climate', 'tags', 'ppe', 'sop', 'zones']}
+          autoplay
+          boot
+          stage
+          className="lg:col-span-7 lg:pl-6"
+        />
       </div>
 
       <TelemetryTicker />

@@ -4,7 +4,7 @@ export const site = {
   url: 'https://nexvect.com',
   email: 'info@nexvect.com',
   description:
-    'Nexvect tracks people, assets and conditions across your site with tags and gateways, shown on one live map. Camera modules add safety, compliance and security. Deploy on-prem, hybrid or cloud.',
+    'Nexvect monitors temperature and conditions across your site with environmental and temperature sensors, gateways and one live view. Tracking and camera modules add where people and assets are. Deploy on-prem, hybrid or cloud.',
 } as const;
 
 /**
@@ -25,7 +25,7 @@ export type EnquiryId = (typeof enquiryTypes)[number]['id'];
 
 /** Four facts shown under the hero. Replace with customer logos once there are some (see proof.ts). */
 export const glance = [
-  { title: 'Three kinds of tag', body: 'Worker, asset and environmental tags, all read by the same gateways.' },
+  { title: 'Two kinds of sensor', body: 'Environmental sensors and dedicated temperature sensors, read by the same gateways.' },
   { title: 'Works with your CCTV', body: 'Camera modules run on the cameras you already own.' },
   { title: 'On-prem, hybrid or cloud', body: 'You decide where data is processed and stored.' },
   { title: 'Pilots in 2 to 6 weeks', body: 'On a real line, against success criteria agreed up front.' },
@@ -33,6 +33,7 @@ export const glance = [
 
 /** Options shown as chips on the contact form. `id` is what links pass in `?interest=`. */
 export const interests = [
+  { id: 'environment', label: 'Temperature & environment' },
   { id: 'tracking', label: 'Asset & worker tracking' },
   { id: 'ppe', label: 'PPE & safety' },
   { id: 'sop', label: 'SOP compliance' },
@@ -87,24 +88,25 @@ export const architecture: {
   parts: { label: string; href?: string }[];
 }[] = [
   {
-    title: 'Tags',
-    body: 'Worn by workers, fixed to assets, placed in rooms and on machines. Every tag is also a sensor.',
-    parts: [{ label: 'Worker tag' }, { label: 'Asset tag' }, { label: 'Environmental tag' }],
+    title: 'Sensors',
+    body: 'Placed in rooms and stores, on equipment, or travelling with stock. Each one reports on its own.',
+    parts: [{ label: 'Environmental sensor' }, { label: 'Temperature sensor' }],
   },
   {
     title: 'Gateways',
-    body: 'Installed across the site. They detect every tag in range and pass its telemetry on.',
-    parts: [{ label: 'Location' }, { label: 'Signal strength (RSSI)' }, { label: 'Temperature' }],
+    body: 'Installed across the site. They hear every sensor in range and pass its readings on.',
+    parts: [{ label: 'Temperature' }, { label: 'Signal strength (RSSI)' }, { label: 'Location' }],
   },
   {
     title: 'Platform',
-    body: 'Turns telemetry into a live map of the whole site, a searchable record and alerts.',
-    parts: [{ label: 'Live map' }, { label: 'Telemetry' }, { label: 'Alerts' }],
+    body: 'Turns readings into a live view of every sensor, a searchable record and alerts.',
+    parts: [{ label: 'Live view' }, { label: 'Records' }, { label: 'Alerts' }],
   },
   {
     title: 'Modules',
-    body: 'Camera AI for what tags cannot see, running on the CCTV you already own.',
+    body: 'Tracking for people and assets, and camera AI on the CCTV you already own.',
     parts: [
+      { label: 'Asset & Worker Tracking', href: '/platform/tracking' },
       { label: 'Workforce Monitoring', href: '/platform/workforce-monitoring' },
       { label: 'Process Compliance', href: '/platform/process-compliance' },
       { label: 'Surveillance & Security', href: '/platform/surveillance-security' },

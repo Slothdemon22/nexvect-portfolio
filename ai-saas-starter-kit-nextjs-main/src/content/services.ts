@@ -64,7 +64,7 @@ export const services: Service[] = [
     glyph: 'iot',
     interest: 'iot',
     does: [
-      'Tags and gateways for workers, assets and environments',
+      'Environmental and temperature sensors, tags and gateways',
       'Sensor and PLC data integration',
       'Real-time equipment and line monitoring',
       'Predictive maintenance signals',
@@ -87,8 +87,8 @@ export const services: Service[] = [
       },
     ],
     connects:
-      'IoT is the foundation of Asset & Worker Tracking: tags, gateways and the telemetry between them. Sensor readings also make the camera modules more certain.',
-    platform: ['tracking', 'workforce-monitoring', 'process-compliance'],
+      'IoT is the foundation of the core platform: sensors, gateways and the telemetry between them. The same readings also make the camera modules more certain.',
+    platform: ['environmental-monitoring', 'tracking', 'process-compliance'],
     deployment:
       'Gateways sit on your plant network. Data can stay local, or selected signals can sync to the cloud for multi-site views.',
   },
@@ -123,8 +123,8 @@ export const services: Service[] = [
       },
     ],
     connects:
-      'Cloud is how a pilot on one line becomes a programme across sites: one place for live maps, telemetry, events and reports.',
-    platform: ['tracking', 'workforce-monitoring', 'process-compliance', 'surveillance-security'],
+      'Cloud is how a pilot on one line becomes a programme across sites: one place for readings, live maps, events and reports.',
+    platform: ['environmental-monitoring', 'tracking', 'surveillance-security'],
     deployment:
       'Hybrid and multi-cloud are supported. Role-based access and clear data boundaries decide what leaves the plant.',
   },

@@ -427,7 +427,7 @@ export default function FloorScene({
             <circle cx={62} cy={229} r={7} fill="none" stroke={SIGNAL} strokeWidth={1.5} className="pulse-ring" />
             <rect x={57} y={224} width={10} height={10} fill={HULL} stroke={SIGNAL} strokeWidth={2} />
           </g>
-          {/* Environmental tag on the machine */}
+          {/* Environmental sensor on the machine */}
           <g className="det-fade" style={delay(t0 + 1.1)}>
             <circle cx={482} cy={160} r={7} fill="none" stroke={ALERT} strokeWidth={1.5} className="pulse-ring" />
             <path d="M482,153 L489,166 H475 Z" fill={ALERT} />
@@ -436,7 +436,7 @@ export default function FloorScene({
           <TagReadout x={156} y={206} id="worker tag W-014" value="zone A  -58 dBm" at={t0 + 0.55} />
           <TagReadout x={326} y={212} id="worker tag W-022" value="zone B  -61 dBm" at={t0 + 0.75} />
           <TagReadout x={486} y={228} id="worker tag W-031" value="aisle 2  -66 dBm" at={t0 + 0.95} />
-          <TagReadout x={452} y={96} id="env tag E-03" value="38.2°C  high" tone="alert" at={t0 + 1.2} />
+          <TagReadout x={444} y={96} id="env sensor E-03" value="38.2°C  high" tone="alert" at={t0 + 1.2} />
         </g>
       )}
 

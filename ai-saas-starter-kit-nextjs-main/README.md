@@ -22,9 +22,13 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, build and the link check o
 
 ## How the site is organised
 
-**One platform, with modules.** Asset & Worker Tracking (tags, gateways, live map) is the core. Workforce
-Monitoring, Process Compliance and Surveillance & Security are camera modules on top. Professional services are
-sold separately.
+**One platform, with modules.** Environmental & Temperature Monitoring (environmental sensors, temperature
+sensors, gateways, live view) is the core. Asset & Worker Tracking and the three camera modules (Workforce
+Monitoring, Process Compliance, Surveillance & Security) sit on top. Professional services are sold separately.
+
+The hero animation is a simulation: `src/lib/climate-sim.ts` describes one 20-second story as functions of time
+(door, cold-room temperature, the pallet's sensor), and `src/components/feed/climate-scene.tsx` draws the scene
+and chart from it. Change the story there and the picture and the numbers stay in step.
 
 | Path | What it holds |
 |---|---|

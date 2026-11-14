@@ -10,7 +10,7 @@ import { site } from '@/content/site';
 export const metadata: Metadata = {
   title: 'Industries',
   description:
-    'How Nexvect is used in manufacturing, warehousing and logistics, and cold chain and pharma: asset and worker tracking, environmental monitoring and camera AI.',
+    'How Nexvect is used in cold chain and pharma, manufacturing, and warehousing and logistics: environmental and temperature monitoring, tracking and camera AI.',
   alternates: { canonical: `${site.url}/industries` },
 };
 
@@ -19,7 +19,7 @@ export default function IndustriesPage() {
     <>
       <PageIntro
         title="Set up for the questions your operation asks."
-        lead="The platform is the same everywhere. What changes is what you tag, where the gateways go and which modules you switch on."
+        lead="The platform is the same everywhere. What changes is where the sensors and gateways go, what limits you set and which modules you switch on."
       >
         <ButtonLink href="/contact">Book a demo</ButtonLink>
       </PageIntro>

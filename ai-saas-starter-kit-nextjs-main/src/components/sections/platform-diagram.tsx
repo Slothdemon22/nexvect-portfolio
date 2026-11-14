@@ -8,7 +8,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { architecture } from '@/content/site';
 
 /**
- * The platform from the floor up: tags, gateways, platform, modules. The line
+ * The platform from the floor up: sensors, gateways, platform, modules. The line
  * fills as the section scrolls past, following the data.
  */
 export default function PlatformDiagram({ id = 'how-it-works' }: { id?: string }) {
@@ -20,8 +20,8 @@ export default function PlatformDiagram({ id = 'how-it-works' }: { id?: string }
   return (
     <Section id={id} name="How it works">
       <SectionHeader
-        title="From a tag on the floor to a live map of the site."
-        lead="Four layers. The first three are the core platform; the fourth adds camera AI where you need it."
+        title="From a sensor on the wall to an alert in your hand."
+        lead="Four layers. The first three are the core platform; the fourth adds tracking and camera AI where you need them."
       />
 
       <ol ref={ref} className="relative grid gap-y-12 lg:grid-cols-4 lg:gap-x-8">

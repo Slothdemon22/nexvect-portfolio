@@ -27,7 +27,7 @@ export const navGroups: NavGroup[] = [
     href: '/platform',
     intro: {
       title: 'The Nexvect platform',
-      body: 'Tags, gateways and a live map of your whole site, with camera modules on top.',
+      body: 'Environmental and temperature sensors, gateways and one live view, with tracking and camera modules on top.',
       cta: 'Platform overview',
     },
     columns: [
@@ -36,7 +36,7 @@ export const navGroups: NavGroup[] = [
         links: [{ href: `/platform/${core.slug}`, label: core.name, description: core.line }],
       },
       {
-        title: 'Modules',
+        title: 'Also on the platform',
         links: modules.map((m) => ({ href: `/platform/${m.slug}`, label: m.name, description: m.line })),
       },
       {

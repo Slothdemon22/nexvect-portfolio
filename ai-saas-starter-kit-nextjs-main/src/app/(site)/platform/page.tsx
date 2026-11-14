@@ -17,7 +17,7 @@ import { securityPoints, site } from '@/content/site';
 export const metadata: Metadata = {
   title: 'Platform',
   description:
-    'The Nexvect platform: tags and gateways that put every worker, asset and reading on one live map, with camera modules for workforce monitoring, process compliance and security.',
+    'The Nexvect platform: environmental and temperature sensors, gateways and one live view, with modules for asset and worker tracking, workforce monitoring, process compliance and security.',
   alternates: { canonical: `${site.url}/platform` },
 };
 
@@ -25,8 +25,8 @@ export default function PlatformPage() {
   return (
     <>
       <PageIntro
-        title="One platform for where everything is, and what is happening around it."
-        lead="Tags and gateways put every worker, asset and reading on a live map of your site. Camera modules add safety, compliance and security on the CCTV you already own."
+        title="One platform for every reading on your site."
+        lead="Environmental and temperature sensors report through gateways to one live view. Tracking and camera modules add where people and assets are, and what is happening around them."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/contact">Book a demo</ButtonLink>

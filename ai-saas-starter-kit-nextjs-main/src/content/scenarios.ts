@@ -1,4 +1,4 @@
-export type ScenarioId = 'tags' | 'ppe' | 'sop' | 'zones' | 'flow';
+export type ScenarioId = 'climate' | 'tags' | 'ppe' | 'sop' | 'zones' | 'flow';
 
 export type Scenario = {
   id: ScenarioId;
@@ -13,15 +13,28 @@ export type Scenario = {
   toast: { title: string; detail: string };
   /** Horizontal pan of the zoomed scene on small screens, as % of scene width. */
   pan: number;
+  /** Seconds the scenario stays up when the feed is rotating. Defaults to 7. */
+  hold?: number;
 };
 
 export const scenarios: Scenario[] = [
+  {
+    id: 'climate',
+    label: 'Temperature',
+    cam: 'SENSOR VIEW  COLD STORE',
+    caption:
+      'A temperature sensor watches the cold room. An environmental sensor rides the pallet, reporting temperature, signal strength and location.',
+    outcome: { tone: 'alert', text: 'The door is left open. The room crosses its limit and the alert goes out.' },
+    toast: { title: 'Cold room above 8.0°C', detail: 'Door left open. Supervisor notified.' },
+    pan: -30,
+    hold: 20,
+  },
   {
     id: 'tags',
     label: 'Live tracking',
     cam: 'TAG OVERLAY  LINE 2',
     caption: 'Tags on people, assets and equipment report to gateways. Position and readings arrive as live telemetry.',
-    outcome: { tone: 'alert', text: 'Environmental tag E-03 reads high at the machine. Maintenance is told.' },
+    outcome: { tone: 'alert', text: 'Environmental sensor E-03 reads high at the machine. Maintenance is told.' },
     toast: { title: 'E-03 reads 38.2°C', detail: 'Maintenance notified' },
     pan: -41,
   },
