@@ -4,6 +4,8 @@ import { TextLink } from '@/components/ui/text-link';
 import CorePanel from '@/components/platform/core-panel';
 import ModuleGrid from '@/components/platform/module-grid';
 import { Eyebrow } from '@/components/platform/eyebrow';
+import { DrawLine } from '@/components/motion/draw-line';
+import { LineReveal } from '@/components/motion/line-reveal';
 
 export { CorePanel, ModuleGrid };
 
@@ -21,10 +23,13 @@ export default function PlatformPanels({ heading = true }: { heading?: boolean }
 
       <CorePanel />
 
-      <div className="mt-20 border-t border-ink/15 pt-10 lg:mt-28 lg:pt-14">
+      <div className="relative mt-20 pt-10 lg:mt-28 lg:pt-14">
+        <DrawLine self className="absolute inset-x-0 top-0 h-px bg-ink/15" />
         <div className="mb-12 max-w-[40rem]">
           <Eyebrow>Modules</Eyebrow>
-          <h3 className="display mt-4 text-d3">Tracking and camera AI, on the same platform.</h3>
+          <LineReveal as="h3" self delay={0.12} className="display mt-4 text-d3">
+            Tracking and camera AI, on the same platform.
+          </LineReveal>
         </div>
         <ModuleGrid />
       </div>

@@ -7,7 +7,7 @@
 
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { core } from '@/content/platform';
-import { getReading, subscribe, type Reading } from '@/lib/sensor-sim';
+import { getReading, subscribe, type Reading } from '@/lib/sim';
 import { TextLink } from '@/components/ui/text-link';
 import { cn } from '@/lib/utils';
 import { backOut, C, clamp, easeInOut, easeOut, lerp, seg, useCardClock } from './use-card-clock';
@@ -19,14 +19,14 @@ type Tile = { id: string; kind: 'temp' | 'env'; place: string; from: number };
 const TILES: Tile[] = [
   { id: 'T-01', kind: 'temp', place: 'cold room 1', from: 0 },
   { id: 'T-02', kind: 'temp', place: 'freezer', from: 0 },
-  { id: 'E-03', kind: 'env', place: 'dry store', from: 0 },
+  { id: 'E-05', kind: 'env', place: 'dry store', from: 0 },
   { id: 'E-04', kind: 'env', place: 'pallet, dock', from: 0 },
   { id: 'T-05', kind: 'temp', place: 'chiller 2', from: 0 },
   { id: 'E-06', kind: 'env', place: 'loading bay', from: 0 },
 ];
 /** Order the tiles arrive in: T-05 last. */
 const ARRIVAL = [0, 1, 2, 3, 5, 4];
-const RSSI: Record<string, string> = { 'E-03': '-63 dBm', 'E-04': '-61 dBm', 'E-06': '-70 dBm' };
+const RSSI: Record<string, string> = { 'E-05': '-63 dBm', 'E-04': '-61 dBm', 'E-06': '-70 dBm' };
 
 /* Sequence timings, in seconds (listed in the delivery note). */
 const T = {

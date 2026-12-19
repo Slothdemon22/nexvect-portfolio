@@ -114,6 +114,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* Without JavaScript nothing can trigger the reveals, so show everything in its final state. */}
+        <noscript>
+          <style>{`[data-reveal],[data-stagger]>*,.lr-inner,.eb-line,.eb-label,.draw-line,.spark-draw{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}[data-lr]{opacity:1!important}`}</style>
+        </noscript>
       </head>
       <body className="flex min-h-screen flex-col font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

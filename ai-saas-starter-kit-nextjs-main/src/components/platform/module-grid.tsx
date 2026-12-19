@@ -40,7 +40,7 @@ function ModuleCard({ m, i }: { m: PlatformItem; i: number }) {
     <li
       ref={ref}
       {...clock.bind}
-      className={cn('group/card flex flex-col transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', started ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}
+      className={cn('group/card link-host flex flex-col transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', started ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}
       style={{ transitionDelay: started ? `${i * 120}ms` : undefined }}
     >
       <figure className="overflow-hidden rounded-lg border border-steel bg-sheet transition-[transform,border-color,box-shadow] duration-300 group-hover/card:-translate-y-0.5 group-hover/card:border-ink group-hover/card:shadow-[0_14px_30px_-20px_rgba(15,22,35,0.35)]">
@@ -54,9 +54,9 @@ function ModuleCard({ m, i }: { m: PlatformItem; i: number }) {
         <h3 className="title mt-6">{m.name}</h3>
         <p className="mt-3 text-mute">{m.line}</p>
       </div>
-      <Link href={`/platform/${m.slug}`} className="mt-5 inline-flex items-center gap-2.5 self-start font-medium underline decoration-ink/40 decoration-1 underline-offset-[6px] transition-colors hover:decoration-signal-deep" style={{ opacity: text }}>
-        Explore module
-        <ArrowRight className="transition-transform duration-300 group-hover/card:translate-x-1" />
+      <Link href={`/platform/${m.slug}`} className="mt-5 inline-flex items-center gap-2.5 self-start font-medium [--link-rule:rgb(var(--ink-rgb)/0.4)]" style={{ opacity: text }}>
+        <span className="link-line">Explore module</span>
+        <ArrowRight className="link-arrow" />
       </Link>
     </li>
   );

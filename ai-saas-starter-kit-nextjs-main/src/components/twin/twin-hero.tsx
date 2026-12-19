@@ -12,8 +12,8 @@ import { Pause, Play } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { makeProjector, makeView } from './iso';
 import { camEase, clamp, seg } from './math';
-import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
-import { publishHeroT01 } from '@/lib/sensor-sim';
+import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, e03Temp, E03_LIMIT, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
+import { drive, release } from '@/lib/sim';
 import { drawWorld } from './world';
 import { Overlay } from './overlay';
 
@@ -163,12 +163,25 @@ export default function TwinHero({ className }: { className?: string }) {
   const alert = alertAt(t);
   const toast = alert ? { key: `${alert.chapter.id}`, title: alert.title, detail: alert.detail, tone: 'alert' as const } : { key: 'ok', ...OK_TOAST, tone: 'ok' as const };
 
-  // Tell the readings strip about the cold room: its T-01 chip goes red with this alert.
+  // The film owns T-01 (cold room door) and E-03 (machine running hot) while it is on screen.
+  // It pushes them into the shared simulation, so the strip and the platform tiles react on the same beat.
   const coldAlert = alert?.chapter.id === 'climate';
   const coldValue = Math.round(coldTemp(t) * 10) / 10;
+  const e3Value = Math.round(e03Temp(t) * 10) / 10;
+  const e3Alert = e3Value > E03_LIMIT;
   useEffect(() => {
-    if (!reduced) publishHeroT01(coldValue, coldAlert);
+    if (!reduced) drive('T-01', coldValue, coldAlert);
   }, [coldAlert, coldValue, reduced]);
+  useEffect(() => {
+    if (!reduced) drive('E-03', e3Value, e3Alert);
+  }, [e3Alert, e3Value, reduced]);
+  useEffect(
+    () => () => {
+      release('T-01');
+      release('E-03');
+    },
+    []
+  );
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const lastI = TABS.length - 1;

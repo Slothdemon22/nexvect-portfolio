@@ -7,60 +7,17 @@
    assistive tech and never read out. */
 
 import { useReducedMotionSafe } from '@/lib/use-reduced';
-import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { GATEWAYS, getReading, primeExcursion, SENSORS, sensorDef, startSimulation, subscribe } from '@/lib/sensor-sim';
+import { GATEWAYS, primeExcursion, sensorDef, useReading, useSimulation } from '@/lib/sim';
+import { loadTiming } from '@/lib/motion';
+import { RollingNumber } from '@/components/motion/rolling-number';
+import { Sparkline } from '@/components/motion/sparkline';
 
 /** The strip's order. T-05 lives on the platform section, where its story is told. */
-const ITEMS = ['E-03', 'GW-2', 'T-03', 'T-01', 'T-02', 'E-04', 'GW-3', 'E-06'];
+const ITEMS = ['E-05', 'GW-2', 'T-03', 'T-01', 'T-02', 'E-04', 'GW-3', 'E-06'];
 const LOOP_S = 45;
 
-const useReading = (id: string) => useSyncExternalStore((f) => subscribe(id, f), () => getReading(id), () => getReading(id));
-
-/** One character that rolls when it changes. */
-function RollChar({ ch, still }: { ch: string; still: boolean }) {
-  const [state, setState] = useState({ cur: ch, prev: ch, n: 0 });
-  if (state.cur !== ch) setState({ cur: ch, prev: state.cur, n: state.n + 1 });
-  if (still || state.n === 0 || !/\d/.test(ch + state.prev)) return <span>{ch}</span>;
-  return (
-    <span className="relative inline-block overflow-hidden align-bottom leading-[inherit]">
-      <span key={`i${state.n}`} className="roll-in inline-block">
-        {state.cur}
-      </span>
-      <span key={`o${state.n}`} aria-hidden className="roll-out absolute inset-0">
-        {state.prev}
-      </span>
-    </span>
-  );
-}
-
-function Value({ v, still }: { v: number; still: boolean }) {
-  const s = `${v.toFixed(1)}°C`.padStart(7, ' ');
-  return (
-    <span className="tabular-nums whitespace-pre">
-      {s.split('').map((c, i) => (
-        <RollChar key={i} ch={c} still={still} />
-      ))}
-    </span>
-  );
-}
-
-function Spark({ pts, n, still, alert }: { pts: number[]; n: number; still: boolean; alert: boolean }) {
-  const min = Math.min(...pts);
-  const max = Math.max(...pts);
-  const span = Math.max(0.6, max - min);
-  const y = (v: number) => 9 - ((v - min) / span) * 8;
-  const d = pts.map((v, i) => `${i * 2},${y(v).toFixed(1)}`).join(' ');
-  const last = pts[pts.length - 1];
-  return (
-    <svg width={40} height={10} viewBox="0 0 40 10" className="overflow-visible">
-      <g key={n} className={still ? undefined : 'spark-shift'}>
-        <polyline points={d} fill="none" stroke={alert ? 'var(--twin-red)' : 'var(--twin-blue)'} strokeWidth={1} strokeLinejoin="round" opacity={0.85} />
-      </g>
-      <circle cx={38} cy={y(last)} r={1.6} fill={alert ? 'var(--twin-red)' : 'var(--twin-blue)'} />
-    </svg>
-  );
-}
 
 const SensorChip = memo(function SensorChip({ id, still, onHover }: { id: string; still: boolean; onHover: (id: string | null, el?: HTMLElement) => void }) {
   const r = useReading(id);
@@ -80,9 +37,9 @@ const SensorChip = memo(function SensorChip({ id, still, onHover }: { id: string
       <span className="font-semibold text-ink">{id}</span>
       <span className="text-mute">{s.loc}</span>
       <span className={r.alert ? 'text-alert' : 'text-ink'}>
-        <Value v={r.value} still={still} />
+        <RollingNumber value={r.value} unit="°C" width={7} />
       </span>
-      <Spark pts={r.spark} n={r.n} still={still} alert={r.alert} />
+      <Sparkline points={r.spark} n={still ? 0 : r.n} tone={r.alert ? 'alert' : 'ok'} self />
       {r.alert ? (
         <span key="above" className="type-in text-alert">
           above limit
@@ -162,7 +119,7 @@ export default function TelemetryTicker() {
     const onVis = () => setVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVis);
     // Slide in shortly after the hero has painted.
-    const t = window.setTimeout(() => setEntered(true), 700);
+    const t = window.setTimeout(() => setEntered(true), loadTiming.ticker * 1000);
     return () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
@@ -172,11 +129,9 @@ export default function TelemetryTicker() {
 
   // The simulation runs only while the strip is on screen and the tab is visible.
   const live = inView && visible && entered;
+  useSimulation(live);
   useEffect(() => {
-    if (!live) return;
-    const stop = startSimulation();
-    primeExcursion(6000);
-    return stop;
+    if (live) primeExcursion(6000);
   }, [live]);
 
   // Scroll: one rAF loop moving the track by transform; it eases to a stop on hover.
@@ -247,4 +202,3 @@ export default function TelemetryTicker() {
   );
 }
 
-void SENSORS;

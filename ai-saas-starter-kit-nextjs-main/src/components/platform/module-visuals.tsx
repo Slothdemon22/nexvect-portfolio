@@ -74,7 +74,8 @@ const STILL_TAGS: { kind: 'worker' | 'asset' | 'env'; x: number; y: number }[] =
   { kind: 'env', x: 400, y: 62 },
   { kind: 'env', x: 44, y: 186 },
 ];
-const E03 = { x: 190, y: 332 };
+/** E-03 is the line 2 machine's sensor, in Production (the same sensor the hero film shows running hot). */
+const E03 = { x: 186, y: 212 };
 
 const roomOf = (p: P) => ROOMS.find((r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h)?.name ?? 'Aisle';
 const rssiOf = (p: P) => Math.round(-42 - Math.min(...GWS.map((g) => Math.hypot(g.x - p.x, g.y - p.y))) / 3.2);
@@ -96,7 +97,7 @@ export function LiveMap({ seq, idle, hovered }: { seq: number; idle: number; hov
       const p = tagAt(m);
       return { id: m.id, kind: m.kind === 'worker' ? 'worker tag' : 'asset tag', zone: roomOf(p), value: `${rssiOf(p)} dBm`, alert: false };
     }),
-    { id: 'E-03', kind: 'env sensor', zone: 'Cold room', value: '38.2°C', alert: true },
+    { id: 'E-03', kind: 'env sensor', zone: 'Production', value: '38.2°C', alert: true },
   ];
   void hovered;
   return (

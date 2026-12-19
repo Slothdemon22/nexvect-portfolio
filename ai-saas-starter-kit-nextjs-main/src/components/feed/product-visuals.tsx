@@ -55,7 +55,7 @@ type BoardSensor = {
 const BOARD: BoardSensor[] = [
   { id: 'T-01', kind: 'temp', place: 'cold room 1', value: '3.8°C', level: 0.35 },
   { id: 'T-02', kind: 'temp', place: 'freezer', value: '-18.4°C', level: 0.5 },
-  { id: 'E-03', kind: 'env', place: 'dry store', value: '21.4°C', rssi: '-63 dBm', level: 0.45 },
+  { id: 'E-05', kind: 'env', place: 'dry store', value: '21.4°C', rssi: '-63 dBm', level: 0.45 },
   { id: 'E-04', kind: 'env', place: 'pallet, dock', value: '14.6°C', rssi: '-61 dBm', level: 0.3 },
   { id: 'T-05', kind: 'temp', place: 'chiller 2', value: '9.1°C', level: 0.3, alert: true },
   { id: 'E-06', kind: 'env', place: 'loading bay', value: '17.9°C', rssi: '-70 dBm', level: 0.55 },
@@ -193,7 +193,7 @@ const TELEMETRY = [
   { id: 'W-014', kind: 'worker tag', zone: 'Production', value: '-58 dBm' },
   { id: 'A-207', kind: 'asset tag', zone: 'Warehouse', value: '-64 dBm' },
   { id: 'A-112', kind: 'asset tag', zone: 'Dispatch', value: '-71 dBm' },
-  { id: 'E-03', kind: 'env sensor', zone: 'Cold room', value: '9.8°C', alert: true },
+  { id: 'T-01', kind: 'temp sensor', zone: 'Cold room', value: '9.8°C', alert: true },
 ];
 
 function LiveMap() {
@@ -231,7 +231,7 @@ function LiveMap() {
       <circle cx={208} cy={86} r={8} fill="none" stroke={SIGNAL} strokeWidth={1.5} className="pulse-ring" />
       <circle cx={190} cy={332} r={8} fill="none" stroke={ALERT} strokeWidth={1.5} className="pulse-ring" />
       <Label x={218} y={62} text="W-014" filled />
-      <Label x={202} y={322} text="E-03 9.8°C" tone="alert" filled />
+      <Label x={202} y={322} text="T-01 9.8°C" tone="alert" filled />
 
       {/* Telemetry */}
       <g>

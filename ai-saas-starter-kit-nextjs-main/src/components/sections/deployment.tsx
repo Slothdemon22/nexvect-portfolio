@@ -10,6 +10,9 @@ import { useReducedMotionSafe } from '@/lib/use-reduced';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Section } from '@/components/ui/section';
+import { DrawLine } from '@/components/motion/draw-line';
+import { Reveal } from '@/components/motion/reveal';
+import { stagger } from '@/lib/motion';
 import { SectionHeader } from '@/components/ui/section-header';
 import { TextLink } from '@/components/ui/text-link';
 import type { ColumnItem } from '@/components/ui/column-grid';
@@ -607,7 +610,7 @@ export default function Deployment({
           </div>
         </div>
 
-        {points && <Columns points={points} mode={mode} reduced={reduced} />}
+        {points && <Columns points={points} mode={mode} />}
         {link && (
           <TextLink href={link.href} className="mt-2">
             {link.label}
@@ -621,27 +624,15 @@ export default function Deployment({
 
 /* ───────── Feature columns, with a small plant|cloud split in the first ───────── */
 
-function Columns({ points, mode, reduced }: { points: readonly ColumnItem[]; mode: DeploymentId; reduced: boolean }) {
+function Columns({ points, mode }: { points: readonly ColumnItem[]; mode: DeploymentId }) {
   const m = deployModes[mode];
   const plantShare = m.plant.length / 4;
   return (
-    <ul className="mt-16 grid gap-x-8 lg:mt-24 lg:grid-cols-3">
+    <Reveal as="ul" self stagger="base" className="mt-16 grid gap-x-8 lg:mt-24 lg:grid-cols-3">
       {points.map((item, i) => (
         <li key={i} className="relative pt-6 pb-10">
-          <motion.span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-px origin-left bg-ink/20"
-            initial={reduced ? false : { scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 0.7, delay: i * 0.14, ease: [0.65, 0, 0.35, 1] }}
-          />
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 8 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 0.5, delay: 0.18 + i * 0.14, ease: [0.22, 1, 0.36, 1] }}
-          >
+          <DrawLine self delay={0.05 + i * stagger.base} className="absolute inset-x-0 top-0 h-px bg-ink/20" />
+          <div>
             <h3 className="title">{item.title}</h3>
             {item.body && <p className="mt-3 text-mute">{item.body}</p>}
             {i === 0 && (
@@ -656,9 +647,9 @@ function Columns({ points, mode, reduced }: { points: readonly ColumnItem[]; mod
                 </p>
               </div>
             )}
-          </motion.div>
+          </div>
         </li>
       ))}
-    </ul>
+    </Reveal>
   );
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { DrawLine } from '@/components/motion/draw-line';
+import { Reveal } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 
 export type ColumnItem = {
@@ -20,6 +22,8 @@ const columnClass = {
  * A ruled ledger of two to four columns. Used for every "few things side by
  * side" block on the site: outputs, tag types, principles, engagement steps.
  * With `steps`, each cell is numbered and the grid is an ordered list.
+ * Motion: the cells reveal with the base stagger, left to right then down,
+ * and each cell's top rule draws in.
  */
 export function ColumnGrid({
   items,
@@ -39,9 +43,10 @@ export function ColumnGrid({
 }) {
   const List = steps ? 'ol' : 'ul';
   return (
-    <List className={cn('grid gap-x-8', columnClass[columns], className)}>
+    <Reveal as={List} self stagger="base" className={cn('grid gap-x-8', columnClass[columns], className)}>
       {items.map((item, i) => (
-        <li key={i} className={cn('border-t pt-6 pb-10', onDark ? 'border-white/20' : 'border-ink/20')}>
+        <li key={i} className="relative pt-6 pb-10">
+          <DrawLine self delay={0.05} className={cn('absolute inset-x-0 top-0 h-px', onDark ? 'bg-white/20' : 'bg-ink/20')} />
           {(steps || item.meta) && (
             <p className={cn('mb-5 flex items-baseline justify-between gap-4 text-sm', onDark ? 'text-white/55' : 'text-mute')}>
               {steps && <span className="tabular-nums">Step {i + 1}</span>}
@@ -57,6 +62,6 @@ export function ColumnGrid({
           {item.extra && <div className="mt-5">{item.extra}</div>}
         </li>
       ))}
-    </List>
+    </Reveal>
   );
 }

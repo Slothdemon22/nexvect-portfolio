@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotionSafe } from '@/lib/use-reduced';
-import { startSimulation } from '@/lib/sensor-sim';
+import { startSimulation } from '@/lib/sim';
 
 export type CardClock = {
   /** Seconds into the sequence; equals `duration` once it has played. */

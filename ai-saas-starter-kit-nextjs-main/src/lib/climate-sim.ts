@@ -93,7 +93,7 @@ export function pallet(t: number) {
   };
 }
 
-/** E-03: an environmental sensor fixed in the dry store. */
+/** E-05: an environmental sensor fixed in the dry store. */
 export function dryStore(t: number) {
   return { temp: 21.4 + 0.15 * wave(t, 3) + 0.05 * wave(t, 13, 2), rssi: -63 + jitter(t, 7) };
 }

@@ -369,9 +369,9 @@ export default function ClimateScene({
         />
       </g>
 
-      {/* E-03: environmental sensor fixed in the dry store */}
+      {/* E-05: environmental sensor fixed in the dry store */}
       <EnvSensor x={196} y={128} />
-      <Plate x={58} y={100} text="E-03" filled />
+      <Plate x={58} y={100} text="E-05" filled />
       <Plate x={58} y={120} text={`${fmt(dry.temp)}  ${dry.rssi} dBm`} />
       <Plate x={58} y={140} text="dry store" />
 
