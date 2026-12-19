@@ -17,21 +17,6 @@ export default function AboutPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-hull text-white">
-        <video
-          className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-70 motion-reduce:hidden lg:w-[72%]"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/videos/iris-poster.jpg"
-          aria-hidden
-        >
-          <source src="/videos/iris.mp4" type="video/mp4" />
-        </video>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-hull via-hull/85 to-hull/10" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-hull to-transparent" />
-
         <div className="shell pt-40 pb-24 lg:pt-56 lg:pb-40">
           <h1 className="display max-w-[14ch] text-d1">Clarity for teams on the floor.</h1>
           <p className="mt-8 max-w-[50ch] text-lead text-white/75">
@@ -39,7 +24,7 @@ export default function AboutPage() {
             clarity, compliance and confidence.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/contact">Book a demo</ButtonLink>
+            <ButtonLink href="/contact" variant="light">Book a demo</ButtonLink>
             <ButtonLink href="/platform" variant="outline-light">
               Explore the platform
             </ButtonLink>

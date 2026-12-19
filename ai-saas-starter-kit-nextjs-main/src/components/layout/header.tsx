@@ -18,16 +18,16 @@ function MenuPanel({ group, onNavigate }: { group: NavGroup; onNavigate: () => v
   return (
     <div
       id={`menu-${group.id}`}
-      className="absolute inset-x-0 top-full border-b border-white/10 bg-hull shadow-[0_24px_48px_-24px_rgba(0,0,0,0.6)]"
+      className="absolute inset-x-0 top-full border-y border-steel bg-white shadow-[0_24px_48px_-24px_rgba(15,23,42,0.18)]"
     >
       <div className="shell grid grid-cols-12 gap-x-6 py-10">
         <div className="col-span-4 pr-8">
           <p className="display text-d4">{group.intro.title}</p>
-          <p className="mt-3 max-w-[34ch] text-[0.9375rem] text-white/65">{group.intro.body}</p>
+          <p className="mt-3 max-w-[34ch] text-[0.9375rem] text-mute">{group.intro.body}</p>
           <Link
             href={group.href}
             onClick={onNavigate}
-            className="group/cta mt-6 inline-flex items-center gap-2.5 text-[0.9375rem] font-medium underline decoration-white/40 underline-offset-[6px] hover:decoration-signal"
+            className="group/cta mt-6 inline-flex items-center gap-2.5 text-[0.9375rem] font-medium underline decoration-ink/30 underline-offset-[6px] hover:decoration-signal"
           >
             {group.intro.cta}
             <ArrowRight className="transition-transform duration-300 group-hover/cta:translate-x-1" />
@@ -35,12 +35,12 @@ function MenuPanel({ group, onNavigate }: { group: NavGroup; onNavigate: () => v
         </div>
 
         <div
-          className="col-span-8 grid gap-x-6 gap-y-8 border-l border-white/10 pl-8"
+          className="col-span-8 grid gap-x-6 gap-y-8 border-l border-steel pl-8"
           style={{ gridTemplateColumns: `repeat(${single ? 2 : group.columns.length}, minmax(0, 1fr))` }}
         >
           {group.columns.map((column, i) => (
             <div key={column.title ?? i} className={single ? 'col-span-2' : undefined}>
-              {column.title && <p className="mb-4 text-sm font-medium text-white/50">{column.title}</p>}
+              {column.title && <p className="mb-4 text-sm font-medium text-mute">{column.title}</p>}
               <ul className={cn('grid gap-y-5', single && 'grid-cols-2 gap-x-6')}>
                 {column.links.map((link) => (
                   <li key={link.href}>
@@ -49,7 +49,7 @@ function MenuPanel({ group, onNavigate }: { group: NavGroup; onNavigate: () => v
                         {link.label}
                       </span>
                       {link.description && (
-                        <span className="mt-1 block text-sm leading-snug text-white/55">{link.description}</span>
+                        <span className="mt-1 block text-sm leading-snug text-mute">{link.description}</span>
                       )}
                     </Link>
                   </li>
@@ -137,8 +137,8 @@ export default function Header() {
           if (menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
         }}
         className={cn(
-          'fixed inset-x-0 top-0 z-50 text-white transition-[background-color,border-color] duration-300',
-          solid ? 'border-b border-white/10 bg-hull/95 backdrop-blur-md' : 'border-b border-transparent'
+          'fixed inset-x-0 top-0 z-50 border-b bg-white text-ink transition-[border-color] duration-300',
+          solid ? 'border-steel' : 'border-transparent'
         )}
       >
         <div className="shell flex h-[4.5rem] items-center justify-between lg:h-20">
@@ -170,7 +170,7 @@ export default function Header() {
                     className={cn(
                       'relative flex h-11 items-center gap-1.5 px-3.5 text-[0.9375rem] font-medium transition-colors',
                       'after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-signal after:transition-transform after:duration-300',
-                      open || current ? 'text-white' : 'text-white/70 hover:text-white',
+                      open || current ? 'text-ink' : 'text-mute hover:text-ink',
                       current ? 'after:scale-x-100' : 'after:scale-x-0'
                     )}
                   >
@@ -181,7 +181,7 @@ export default function Header() {
                 </div>
               );
             })}
-            <ButtonLink href="/contact" className="ml-4 h-11 px-5">
+            <ButtonLink href="/contact" className="ml-4 h-10 px-5">
               Book a demo
             </ButtonLink>
           </nav>
@@ -195,8 +195,8 @@ export default function Header() {
           >
             <span className="sr-only">{mobileOpen ? 'Close menu' : 'Open menu'}</span>
             <span aria-hidden className="relative block h-3.5 w-6">
-              <span className={cn('absolute left-0 h-0.5 w-6 bg-white transition-transform duration-300', mobileOpen ? 'top-1.5 rotate-45' : 'top-0')} />
-              <span className={cn('absolute left-0 h-0.5 w-6 bg-white transition-transform duration-300', mobileOpen ? 'top-1.5 -rotate-45' : 'top-3')} />
+              <span className={cn('absolute left-0 h-0.5 w-6 bg-ink transition-transform duration-300', mobileOpen ? 'top-1.5 rotate-45' : 'top-0')} />
+              <span className={cn('absolute left-0 h-0.5 w-6 bg-ink transition-transform duration-300', mobileOpen ? 'top-1.5 -rotate-45' : 'top-3')} />
             </span>
           </button>
         </div>

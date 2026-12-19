@@ -30,7 +30,7 @@ export default function PlatformPage() {
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/contact">Book a demo</ButtonLink>
-          <ButtonLink href="#how-it-works" variant="outline-light">
+          <ButtonLink href="#how-it-works" variant="outline-ink">
             See how it works
           </ButtonLink>
         </div>

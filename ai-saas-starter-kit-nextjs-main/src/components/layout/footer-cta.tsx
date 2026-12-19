@@ -20,7 +20,7 @@ export default function FooterCta() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-          <ButtonLink href="/contact">Book a demo</ButtonLink>
+          <ButtonLink href="/contact" variant="light">Book a demo</ButtonLink>
           <a
             href={`mailto:${site.email}`}
             className="inline-flex h-12 items-center rounded-[4px] border border-white/30 px-6 text-[0.9375rem] font-medium transition-colors hover:border-white hover:bg-white/5"

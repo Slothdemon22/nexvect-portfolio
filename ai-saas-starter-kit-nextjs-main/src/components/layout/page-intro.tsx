@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { breadcrumbLd, JsonLd } from '@/lib/structured-data';
-import { SignalField } from './signal-field';
 
 type Crumb = { href?: string; label: string };
 
-/** Dark opening band used by every inner page, so the header always sits on Hull. */
+/** Light opening band used by every inner page, under the white header. */
 export function PageIntro({
   crumbs,
   title,
@@ -18,22 +17,21 @@ export function PageIntro({
   children?: ReactNode;
 }) {
   return (
-    <section className="grid-lines relative isolate overflow-hidden bg-hull text-white">
+    <section className="relative border-b border-steel bg-white text-ink">
       {crumbs && <JsonLd data={breadcrumbLd(crumbs)} />}
       <div className="shell pt-36 pb-16 lg:pt-48 lg:pb-24">
-        <SignalField className="absolute top-1/2 right-[-9rem] -z-10 hidden h-[44rem] w-[44rem] -translate-y-[42%] opacity-70 lg:block" />
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-8 text-sm text-white/60">
+          <nav aria-label="Breadcrumb" className="mb-8 text-sm text-mute">
             <ol className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {crumbs.map((c, i) => (
                 <li key={c.label} className="flex items-center gap-2.5">
-                  {i > 0 && <span aria-hidden className="text-white/30">/</span>}
+                  {i > 0 && <span aria-hidden className="text-ink/30">/</span>}
                   {c.href ? (
-                    <Link href={c.href} className="underline-offset-4 hover:text-white hover:underline">
+                    <Link href={c.href} className="underline-offset-4 hover:text-ink hover:underline">
                       {c.label}
                     </Link>
                   ) : (
-                    <span aria-current="page" className="text-white/85">{c.label}</span>
+                    <span aria-current="page" className="text-ink">{c.label}</span>
                   )}
                 </li>
               ))}
@@ -41,7 +39,7 @@ export function PageIntro({
           </nav>
         )}
         <h1 className="display max-w-[24ch] text-d1">{title}</h1>
-        {lead && <p className="mt-8 max-w-[58ch] text-lead text-white/70">{lead}</p>}
+        {lead && <p className="mt-8 max-w-[58ch] text-lead text-mute">{lead}</p>}
         {children && <div className="mt-10">{children}</div>}
       </div>
     </section>
