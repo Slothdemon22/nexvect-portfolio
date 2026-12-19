@@ -494,3 +494,62 @@ html.theme-fade * {
 .grid-lines > * {
   position: relative;
 }
+
+/* ───────── Hero digital twin ─────────
+   Thin navy line art on a white ground. One brand blue, one alert red, one
+   green, and pale blue fills; dark mode swaps the ground and lifts the accent. */
+:root {
+  --twin-ink: #0f1623;
+  --twin-mute: #5b6676;
+  --twin-blue: #0069a3;
+  --twin-deep: #075d8b;
+  --twin-red: #c2211a;
+  --twin-ok: #01774b;
+  --twin-fill: #eff5f8;
+  --twin-ground: #ffffff;
+  --twin-floor: #fbfcfd;
+  --twin-room: #f4f8fa;
+  --twin-top: #ffffff;
+  --twin-side: #eff5f8;
+  --twin-side-2: #dde9f0;
+  --twin-vest: #eff5f8;
+  --twin-line: rgb(15 22 35 / 0.62);
+  --twin-faint: rgb(15 22 35 / 0.14);
+  --twin-blue-soft: #e3eff7;
+  --twin-red-soft: #fbe9e7;
+  --twin-card: #ffffff;
+  --twin-on-accent: #ffffff;
+  --twin-flash: #ffffff;
+}
+[data-theme='dark'] {
+  --twin-ink: #dfe6ee;
+  --twin-mute: #8f9bab;
+  --twin-blue: #6aa6d4;
+  --twin-deep: #9cc6e6;
+  --twin-red: #ef6b5e;
+  --twin-ok: #4cc08d;
+  --twin-fill: #1c2430;
+  --twin-ground: #141921;
+  --twin-floor: #171d26;
+  --twin-room: #19202a;
+  --twin-top: #1f2834;
+  --twin-side: #19212b;
+  --twin-side-2: #141b23;
+  --twin-vest: #1c2733;
+  --twin-line: rgb(223 230 238 / 0.5);
+  --twin-faint: rgb(223 230 238 / 0.16);
+  --twin-blue-soft: #18293a;
+  --twin-red-soft: #3a1e1f;
+  --twin-card: #1a212b;
+  --twin-on-accent: #141921;
+  --twin-flash: #dfe6ee;
+}
+.twin-frame {
+  background: var(--twin-ground);
+}
+:root {
+  --twin-sleep: #c3ccd6;
+}
+[data-theme='dark'] {
+  --twin-sleep: #3b4552;
+}
