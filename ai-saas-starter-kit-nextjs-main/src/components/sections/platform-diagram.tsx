@@ -291,17 +291,17 @@ export default function PlatformDiagram({ id = 'how-it-works' }: { id?: string }
                         return (
                           <span
                             key={g}
-                            className="absolute size-2 rounded-[2px]"
-                            style={{ background: color, opacity: 0.12 * (4 - g), transform: `translate(${(horizontal ? gx : gx + off) - px - 4}px, ${(horizontal ? gy + off : gy) - py - 4}px)` }}
+                            className="absolute size-3 rounded-[2px]"
+                            style={{ background: color, opacity: 0.12 * (4 - g), transform: `translate(${(horizontal ? gx : gx + off) - px - 6}px, ${(horizontal ? gy + off : gy) - py - 6}px)` }}
                           />
                         );
                       })}
-                      <span className="absolute -top-[6px] -left-[6px] size-3 rounded-[2px]" style={{ background: color }} />
+                      <span className="absolute -top-[9px] -left-[9px] size-[18px] rounded-[3px]" style={{ background: color }} />
                       {pk.label && (
                         <span
                           className={cn(
-                            'absolute font-mono text-[0.6875rem] whitespace-nowrap',
-                            horizontal ? '-top-8 left-0 -translate-x-1/2' : 'top-0 left-4 -translate-y-1/2 rounded-full bg-paper/90 px-2 py-0.5'
+                            'absolute font-mono text-[0.75rem] whitespace-nowrap',
+                            horizontal ? '-top-9 left-0 -translate-x-1/2' : 'top-0 left-5 -translate-y-1/2 rounded-full bg-paper/90 px-2 py-0.5'
                           )}
                           style={{ color, opacity: pk.labelOp, filter: `blur(${(1 - (pk.labelOp ?? 1)) * 3}px)` }}
                         >

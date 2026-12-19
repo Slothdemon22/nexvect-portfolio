@@ -79,6 +79,9 @@ function geometry(w: number): Geo {
   };
 }
 
+/** Clear space between the two columns of blocks, where a block in transit narrows to pass. */
+const gapW = (geo: Geo) => geo.cloud.x + 14 - (geo.plant.x + geo.plant.w - 14);
+
 function targets(geo: Geo, mode: DeploymentId): Pt[] {
   const m = deployModes[mode];
   const out: Pt[] = [];
@@ -135,7 +138,24 @@ function Lock({ x, y, size = 1, color = 'var(--twin-ink)' }: { x: number; y: num
 
 /* ───────── The section ───────── */
 
-type Anim = { from: Pt; to: Pt; start: number; dur: number; arc: number };
+/** A block's move as keyframes: centre and width at each time. Between two keys
+    the block eases along the straight segment; a `glide` key joins its segment to
+    the next so the block keeps speed through the gate. */
+type Key = { t: number; c: Pt; w: number };
+type Anim = { keys: Key[]; end: number };
+
+function sampleAnim(a: Anim, now: number): { c: Pt; w: number } {
+  const k = a.keys;
+  if (now <= k[0].t) return { c: k[0].c, w: k[0].w };
+  for (let i = 1; i < k.length; i++) {
+    if (now < k[i].t) {
+      const e = io(clamp((now - k[i - 1].t) / (k[i].t - k[i - 1].t)));
+      return { c: { x: k[i - 1].c.x + (k[i].c.x - k[i - 1].c.x) * e, y: k[i - 1].c.y + (k[i].c.y - k[i - 1].c.y) * e }, w: k[i - 1].w + (k[i].w - k[i - 1].w) * e };
+    }
+  }
+  const last = k[k.length - 1];
+  return { c: last.c, w: last.w };
+}
 
 export default function Deployment({
   id = 'deployment',
@@ -166,6 +186,7 @@ export default function Deployment({
   const geo = useMemo(() => geometry(width), [width]);
   const pos = useRef<Pt[]>(targets(geometry(640), 'on-prem'));
   const anims = useRef<(Anim | null)[]>([]);
+  const size = useRef<number[]>([]);
   const ticks = useRef<{ at: number; t: number }[]>([]);
   const loopStart = useRef<number>(0);
   const lastGeo = useRef<Geo | null>(null);
@@ -195,38 +216,67 @@ export default function Deployment({
     lastGeo.current = geo;
     if (resized || reduced) {
       pos.current = to;
+      size.current = [];
       anims.current = [];
       loopStart.current = now;
       setTick((n) => n + 1);
       return;
     }
-    let last = now;
-    // Blocks that stay on their side shift first to make room; blocks that
-    // cross follow in pipeline order, one stagger apart.
-    let order = 0;
-    const crossing = (b: number) => {
-      const from = pos.current[b] ?? to[b];
-      return geo.vertical ? from.y < geo.edge !== to[b].y < geo.edge : from.x < geo.edge !== to[b].x < geo.edge;
-    };
-    const startFor: number[] = [];
-    to.forEach((_, b) => {
-      if (!crossing(b)) startFor[b] = now;
-    });
-    to.forEach((_, b) => {
-      if (crossing(b)) startFor[b] = now + 120 + order++ * TM.stagger;
-    });
-    to.forEach((dest, b) => {
-      const from = pos.current[b] ?? dest;
-      const moved = Math.hypot(dest.x - from.x, dest.y - from.y) > 1;
-      if (!moved) {
-        anims.current[b] = null;
-        return;
+    // No two blocks ever overlap. Blocks that cross go one at a time through a
+    // single gate on the boundary; the side that gains blocks makes room first,
+    // the side that loses them closes up only after they have gone.
+    const M = TM.move;
+    const side = (p: Pt) => (geo.vertical ? p.y < geo.edge : p.x < geo.edge);
+    const from = (b: number) => pos.current[b] ?? to[b];
+    const fromW = (b: number) => size.current[b] ?? geo.blockW;
+    const crossers = to.map((_, b) => b).filter((b) => side(from(b)) !== side(to[b]));
+    const stayers = to.map((_, b) => b).filter((b) => !crossers.includes(b) && (Math.hypot(to[b].x - from(b).x, to[b].y - from(b).y) > 1 || Math.abs(fromW(b) - geo.blockW) > 1));
+    const toCloud = crossers.length > 0 && side(from(crossers[0]));
+    // Moving down the pipeline (plant to cloud) the lowest block leaves first; coming back, the top one.
+    crossers.sort((p, q) => (toCloud ? q - p : p - q));
+    const gaining = (b: number) => side(to[b]) !== toCloud; // stayer on the side that receives blocks
+    const slide = (b: number, start: number, dur: number) => ({ keys: [{ t: start, c: { ...from(b) }, w: fromW(b) }, { t: start + dur, c: to[b], w: geo.blockW }], end: start + dur });
+    anims.current = [];
+    let t = now;
+    const makeRoom = stayers.filter((b) => !crossers.length || gaining(b));
+    makeRoom.forEach((b) => (anims.current[b] = slide(b, now, 0.55 * M)));
+    if (makeRoom.length && crossers.length) t = now + 0.5 * M;
+    // The gate: on side-by-side panels, the middle of the boundary; stacked, where the blocks pass.
+    const gateY = geo.slot('plant', 0).y + 1.5 * (geo.slot('plant', 1).y - geo.slot('plant', 0).y);
+    crossers.forEach((b) => {
+      const S = from(b);
+      const D = to[b];
+      let keys: Key[];
+      if (geo.vertical) {
+        const travel = (0.55 + 0.25 * Math.min(1, Math.abs(D.y - S.y) / 400)) * M;
+        keys = [
+          { t, c: { ...S }, w: fromW(b) },
+          { t: t + travel, c: D, w: geo.blockW },
+        ];
+        anims.current[b] = { keys, end: t + travel };
+        t += travel * 0.92;
+      } else {
+        const gx = geo.edge;
+        const cw = gapW(geo) - 16;
+        const collapse = 0.3 * M;
+        const glide = (0.3 + 0.25 * Math.min(1, (Math.abs(gateY - S.y) + Math.abs(D.y - gateY)) / 160)) * M;
+        const expand = 0.32 * M;
+        const d1 = Math.abs(gateY - S.y);
+        const d2 = Math.abs(D.y - gateY);
+        const tg = t + collapse + glide * (d1 + d2 > 0 ? d1 / (d1 + d2) : 0.5);
+        keys = [
+          { t, c: { ...S }, w: fromW(b) },
+          { t: t + collapse, c: { x: gx, y: S.y }, w: cw },
+          { t: tg, c: { x: gx, y: gateY }, w: cw },
+          { t: t + collapse + glide, c: { x: gx, y: D.y }, w: cw },
+          { t: t + collapse + glide + expand, c: D, w: geo.blockW },
+        ].filter((k, i, arr) => i === 0 || k.t > arr[i - 1].t + 1);
+        anims.current[b] = { keys, end: t + collapse + glide + expand };
+        t += collapse + glide + expand * 0.9;
       }
-      const crosses = geo.vertical ? from.y < geo.edge !== dest.y < geo.edge : from.x < geo.edge !== dest.x < geo.edge;
-      const start = startFor[b];
-      anims.current[b] = { from: { ...from }, to: dest, start, dur: TM.move, arc: crosses ? Math.min(46, Math.hypot(dest.x - from.x, dest.y - from.y) * 0.16) : 0 };
-      last = Math.max(last, start + TM.move);
     });
+    stayers.filter((b) => !makeRoom.includes(b)).forEach((b) => (anims.current[b] = slide(b, t, 0.55 * M)));
+    const last = Math.max(now, ...anims.current.filter(Boolean).map((a) => a!.end));
     loopStart.current = last + TM.settle;
     setTick((n) => n + 1);
   }, [mode, geo, reduced]);
@@ -238,33 +288,16 @@ export default function Deployment({
     const frame = (now: number) => {
       anims.current.forEach((a, b) => {
         if (!a) return;
-        const q = clamp((now - a.start) / a.dur);
-        const e = io(q);
-        const mx = (a.from.x + a.to.x) / 2;
-        const my = (a.from.y + a.to.y) / 2;
-        // The arc bows away from the straight line, perpendicular to the move:
-        // upward when blocks cross side to side, sideways when they cross down.
-        const dx = a.to.x - a.from.x;
-        const dy = a.to.y - a.from.y;
-        const len = Math.hypot(dx, dy) || 1;
-        let nx = dy / len;
-        let ny = -dx / len;
-        // A block rising to a higher slot dips under its neighbours; one moving level or down lifts over them.
-        if (!geo.vertical && (dy < -1 ? ny < 0 : ny > 0)) [nx, ny] = [-nx, -ny];
-        if (geo.vertical && nx < 0) [nx, ny] = [-nx, -ny];
-        const ctrl = { x: mx + nx * a.arc, y: my + ny * a.arc };
+        const { c: p, w } = sampleAnim(a, now);
         const prev = pos.current[b];
-        const p = {
-          x: (1 - e) * (1 - e) * a.from.x + 2 * (1 - e) * e * ctrl.x + e * e * a.to.x,
-          y: (1 - e) * (1 - e) * a.from.y + 2 * (1 - e) * e * ctrl.y + e * e * a.to.y,
-        };
         if (prev) {
           const was = geo.vertical ? prev.y < geo.edge : prev.x < geo.edge;
           const is = geo.vertical ? p.y < geo.edge : p.x < geo.edge;
           if (was !== is) ticks.current.push({ at: geo.vertical ? p.x : p.y, t: now });
         }
         pos.current[b] = p;
-        if (q >= 1) anims.current[b] = null;
+        size.current[b] = w;
+        if (now >= a.end) anims.current[b] = null;
       });
       ticks.current = ticks.current.filter((k) => now - k.t < TM.tick);
       setTick((n) => (n + 1) % 1e6);
@@ -360,6 +393,7 @@ export default function Deployment({
   const gateHalf = 26;
 
   const packets: ReactNode[] = [];
+  const trails: ReactNode[] = [];
   const flashes: ReactNode[] = [];
   if (loopT > 0) {
     m.lanes.forEach((lane, li) => {
@@ -391,6 +425,14 @@ export default function Deployment({
           }
         } else kind = lane.kinds[Math.min(lane.kinds.length - 1, pointAt(pts, d).seg)];
         const { p } = pointAt(pts, d);
+        // A short trail behind each packet, the way it came.
+        const back = 'bounce' in lane && age * lane.speed > L ? 1 : -1;
+        for (let j = 1; j <= 5; j++) {
+          const td = d + back * j * 5;
+          if (td < 0 || td > L) break;
+          const q = pointAt(pts, td).p;
+          trails.push(<circle key={`tr-${li}-${k}-${j}`} cx={q.x} cy={q.y} r={4 * (1 - j * 0.14)} fill="var(--twin-blue)" opacity={(0.42 - j * 0.075) * Math.min(clamp(age / 0.25), clamp((span - age) / 0.25)) * loopIn} />);
+        }
         const fade = Math.min(clamp(age / 0.25), clamp((span - age) / 0.25)) * loopIn;
         const along = geo.vertical ? p.y - geo.edge : p.x - geo.edge;
         if ('path' in lane && lane.encrypt && Math.abs(along) < gateHalf + 8 && kind === 'video') {
@@ -405,7 +447,7 @@ export default function Deployment({
             </g>
           );
         } else if (kind === 'video') packets.push(<Filmstrip key={`p-${li}-${k}`} x={p.x} y={p.y} opacity={fade} />);
-        else packets.push(<circle key={`p-${li}-${k}`} cx={p.x} cy={p.y} r={3.6} fill="var(--twin-blue)" opacity={fade} />);
+        else packets.push(<circle key={`p-${li}-${k}`} cx={p.x} cy={p.y} r={4} fill="var(--twin-blue)" opacity={fade} />);
       }
     });
   }
@@ -576,6 +618,7 @@ export default function Deployment({
                     />
                   ))}
                 {boundary}
+                {trails}
                 {packets}
                 {flashes}
               </svg>
@@ -584,11 +627,18 @@ export default function Deployment({
               {deployBlocks.map((label, b) => {
                 const p = centre(b);
                 const moving = !!anims.current[b];
+                const bw = size.current[b] ?? geo.blockW;
+                // While it narrows to pass the gate, the label steps down a size and wraps.
+                const narrow = bw < geo.blockW * 0.6;
                 return (
                   <div
                     key={label}
-                    className={cn('absolute flex items-center border border-ink bg-paper px-3.5 text-[0.9375rem] font-medium', moving && 'shadow-[0_10px_24px_-14px_rgba(15,22,35,0.45)]')}
-                    style={{ width: geo.blockW, height: geo.blockH, transform: `translate(${p.x - geo.blockW / 2}px, ${p.y - geo.blockH / 2}px)`, zIndex: moving ? 5 : 1 }}
+                    className={cn(
+                      'absolute flex items-center overflow-hidden border border-ink bg-paper font-medium',
+                      narrow ? 'px-2 text-[0.75rem] leading-tight' : 'px-3.5 text-[0.9375rem]',
+                      moving && 'shadow-[0_12px_26px_-12px_rgba(15,22,35,0.5)]'
+                    )}
+                    style={{ width: bw, height: geo.blockH, transform: `translate(${p.x - bw / 2}px, ${p.y - geo.blockH / 2}px)`, zIndex: moving ? 6 : 1 }}
                   >
                     {label}
                   </div>

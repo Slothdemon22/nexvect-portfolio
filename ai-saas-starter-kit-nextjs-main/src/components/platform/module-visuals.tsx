@@ -470,8 +470,9 @@ export function Perimeter({ seq, idle, reduced }: { seq: number; idle: number; r
         </g>
       )}
       {banner > 0 && (
-        <g transform={`translate(400 368) scale(${banner}) translate(-400 -368)`}>
-          <Label x={252} y={360} text="gate 2 entry outside permitted hours" tone="red" filled />
+        // Above the perimeter, clear of the gate labels.
+        <g transform={`translate(436 26) scale(${banner}) translate(-436 -26)`}>
+          <Label x={306} y={16} text="gate 2 entry outside permitted hours" tone="red" filled />
         </g>
       )}
       <Label x={430} y={312} text="restricted" tone="ink" opacity={build} />

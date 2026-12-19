@@ -43,9 +43,11 @@ function Odo({ value, decimals = 1, x, y, size, fill = INK, weight = 600, minDig
     const digit = Math.floor(v / unit) % 10;
     const carry = pos === 0 || Math.floor(v) % unit === unit - 1;
     const roll = carry ? roll0 : 0;
+    // A leading zero is left blank, so "12" counts up as " 9" then "10", never "09".
+    const leading = pos > decimals && Math.floor(v / unit) === 0;
     out.push(
       <text key={`a${pos}`} x={cx} y={y - roll * lh} fontSize={size} fontFamily={MONO} fontWeight={weight} fill={fill} style={tnum}>
-        {digit}
+        {leading ? '' : digit}
       </text>,
       <text key={`b${pos}`} x={cx} y={y + (1 - roll) * lh} fontSize={size} fontFamily={MONO} fontWeight={weight} fill={fill} style={tnum}>
         {(digit + 1) % 10}
@@ -271,16 +273,18 @@ function Phone({ t, W, H, k }: { t: number; W: number; H: number; k: number }) {
   const a = alertAt(t) ?? alertAt(t - 0.5);
   if (!a) return null;
   const inP = backOut(seg(t, a.at, a.at + 0.55));
-  const outP = easeOut(seg(t, a.until, a.until + 0.5));
+  // It leaves over 0.45 s and is fully gone (off-stage, opacity 0) before the
+  // chapter ends, so the next camera move never starts with a phone in frame.
+  const outP = easeOut(seg(t, a.until, a.until + 0.45));
   const show = inP * (1 - outP);
-  if (show <= 0.001) return null;
+  if (show <= 0.001 || outP >= 1) return null;
   const shake = t > a.at + 0.35 && t < a.at + 0.8 ? Math.sin((t - a.at) * 80) * 2.6 * (1 - seg(t, a.at + 0.35, a.at + 0.8)) : 0;
   const pw = 150;
   const ph = 290;
   const x = W - pw * k - 26 + shake;
   const y = lerp(H + 10, H - 236 * k, show);
   return (
-    <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <g transform={`translate(${x} ${y}) scale(${k})`} opacity={clamp(inP * 3) * (1 - outP)}>
       <rect x={-1} y={4} width={pw + 2} height={ph} rx={26} fill={INK} opacity={0.06} />
       <rect width={pw} height={ph} rx={24} fill={CARD} stroke={INK} strokeWidth={1.2} />
       <rect x={7} y={7} width={pw - 14} height={ph - 14} rx={18} fill="var(--twin-floor)" stroke={FAINT} />
@@ -359,7 +363,8 @@ function zoneEntry() {
 export function Overlay({ t, view, labels, W, H, compact, showPhone }: { t: number; view: View; labels: Label[]; W: number; H: number; compact: boolean; showPhone: boolean }) {
   const k = compact ? 1.45 : 1.15;
   const chart: Rect = compact ? { x: 12, y: H - 152 * k + 40, w: 210 * k, h: 140 * k } : { x: 18, y: 64, w: 238 * k, h: 148 * k };
-  const list: Rect = compact ? { x: W - 214 * k - 10, y: H - 234 * k + 40, w: 214 * k, h: 236 * k } : { x: W - 240 * k - 20, y: 64, w: 240 * k, h: 232 * k };
+  // The SOP card docks top-left on desktop (the chart has gone by then), clear of station B at the centre.
+  const list: Rect = compact ? { x: W - 214 * k - 10, y: H - 234 * k + 40, w: 214 * k, h: 236 * k } : { x: 18, y: 64, w: 240 * k, h: 232 * k };
   if (compact) chart.y = H - chart.h - 58;
   if (compact) list.y = H - list.h - 58;
   const avoid: Rect[] = [];
@@ -373,7 +378,8 @@ export function Overlay({ t, view, labels, W, H, compact, showPhone }: { t: numb
   const capture = win(t, tc, 42.8, 0.15, 0.4);
   const iz = intruder(t);
   const outro = win(t, 43.5, 45.95, 0.4, 0.5);
-  const count = easeOut(seg(t, 43.7, 44.7));
+  // Linear, so every counter steps through each whole number and they all land together.
+  const count = seg(t, 43.6, 45.0);
 
   let capBox: ReactElement | null = null;
   if (capture > 0) {
@@ -401,6 +407,7 @@ export function Overlay({ t, view, labels, W, H, compact, showPhone }: { t: numb
       {capBox}
       <ChartCard t={t} r={chart} k={k} />
       <Checklist t={t} r={list} k={k} />
+      <StationBracket t={t} view={view} k={k} compact={compact} />
       {camMode > 0 && (
         <g opacity={camMode}>
           <rect x={18} y={64} width={150 * k} height={22 * k} rx={11 * k} fill={CARD} stroke={FAINT} />
@@ -446,4 +453,33 @@ function OutroCount({ count, k, compact }: { count: number; k: number; compact: 
     x += text.length * fs * 0.6 + 4;
   });
   return <g>{out}</g>;
+}
+
+/** Corner brackets and a tab that name station B while its SOP is being checked. */
+function StationBracket({ t, view, k, compact }: { t: number; view: View; k: number; compact: boolean }) {
+  const a = win(t, 29.4, 37.1, 0.4, 0.4);
+  if (a <= 0.01) return null;
+  const corners = [13.3, 14.9].flatMap((x) => [16.6, 18.3].flatMap((y) => [0, 1.9].map((z) => view.at(x, y, z))));
+  const xs = corners.map((c) => c[0]);
+  const ys = corners.map((c) => c[1]);
+  const pad = 6;
+  const x0 = Math.min(...xs) - pad;
+  const x1 = Math.max(...xs) + pad;
+  const y0 = Math.min(...ys) - pad;
+  const y1 = Math.max(...ys) + pad;
+  const arm = Math.min(18 * k, (x1 - x0) / 4);
+  const grow = smooth(seg(t, 29.4, 29.9));
+  const c = (x: number, y: number, dx: number, dy: number) => `M${x + dx * arm * grow},${y} L${x},${y} L${x},${y + dy * arm * grow}`;
+  const label = 'station B';
+  const tw = (label.length * 6.1 + 12) * k;
+  return (
+    <g opacity={a}>
+      <path d={[c(x0, y0, 1, 1), c(x1, y0, -1, 1), c(x0, y1, 1, -1), c(x1, y1, -1, -1)].join(' ')} fill="none" stroke={BLUE} strokeWidth={1.8} strokeLinecap="round" />
+      {/* On phones the frame's top bar is close, so the tab sits beside the bracket instead of above it. */}
+      <rect x={compact ? x1 + 6 : x0} y={compact ? y0 : y0 - 20 * k} width={tw} height={16 * k} rx={3 * k} fill={BLUE} />
+      <text x={(compact ? x1 + 6 : x0) + 6 * k} y={compact ? y0 + 11.6 * k : y0 - 8.4 * k} fontSize={10 * k} fontFamily={MONO} fill="var(--twin-on-accent)">
+        {label}
+      </text>
+    </g>
+  );
 }

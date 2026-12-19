@@ -5,9 +5,9 @@
    the left ticking in step. Afterwards the tiles follow the shared sensor
    simulation, so the numbers match the readings strip. */
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { core } from '@/content/platform';
-import { getReading, subscribe, type Reading } from '@/lib/sim';
+import { getReading, holdEvents, subscribe, type Reading } from '@/lib/sim';
 import { TextLink } from '@/components/ui/text-link';
 import { cn } from '@/lib/utils';
 import { backOut, C, clamp, easeInOut, easeOut, lerp, seg, useCardClock } from './use-card-clock';
@@ -126,6 +126,12 @@ export default function CorePanel() {
   const readings = TILES.map((t) => useReading(t.id)); // eslint-disable-line react-hooks/rules-of-hooks
   const t05 = t05Value(seq, readings[4].value);
 
+  // While chiller 2's story plays, other scripted events stand aside (one story at a time).
+  const started = seq > 0;
+  useEffect(() => {
+    if (started) holdEvents((DURATION + 6) * 1000);
+  }, [started]);
+
   // Summary, from the board itself.
   const alerts = readings.map((r, i) => (i === 4 ? t05.v > 8 : r.alert));
   const inRangeNow = alerts.filter((a) => !a).length;
@@ -133,6 +139,9 @@ export default function CorePanel() {
   const seqDone = seq >= DURATION;
   const inRangeShown = seqDone ? inRangeNow : seq >= T.inRange ? 5 : 6;
   const aboveShown = seqDone ? aboveNow : seq >= T.above ? 1 : 0;
+  // Every sensor above its limit, by name: chiller 2 first, then the rest in board order.
+  const aboveIds = seqDone ? [4, ...TILES.map((_, i) => i).filter((i) => i !== 4)].filter((i) => alerts[i]).map((i) => TILES[i].id) : aboveShown ? ['T-05'] : [];
+  const aboveText = aboveShown ? `${aboveShown} · ${aboveIds.join(', ')}` : '0';
   const alertRow = easeOut(seg(seq, T.alertRow, T.alertRow + 0.45));
 
   // The big chart: chiller 2 over the last 24 h, drawn as it climbs.
@@ -233,7 +242,7 @@ export default function CorePanel() {
           {[
             { k: 'Sensors', v: '6 reporting', at: 1.6, tone: 'ink' },
             { k: 'In range', v: `${inRangeShown}`, at: 1.7, tone: 'ink' },
-            { k: 'Above limit', v: aboveShown ? `${aboveShown}, chiller 2` : '0', at: 1.8, tone: aboveShown ? 'red' : 'ink' },
+            { k: aboveIds.length > 2 ? 'Above' : 'Above limit', v: aboveText, at: 1.8, tone: aboveShown ? 'red' : 'ink' },
           ].map((r, i) => (
             <g key={r.k} opacity={seg(seq, r.at, r.at + 0.3)}>
               <path d={`M432,${206 + i * 42} H616`} stroke={C.faint} />

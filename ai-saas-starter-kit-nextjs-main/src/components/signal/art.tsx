@@ -9,6 +9,8 @@ const SANS = 'var(--font-sans)';
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (w: number, a = 'var(--twin-ink)', b = 'var(--twin-sleep)') => `color-mix(in srgb, ${a} ${Math.round(clamp(w) * 100)}%, ${b})`;
 const ink = (w: number) => mix(w);
+/** Stroke weight: a touch heavier while a layer is active, so its drawing reads darker. */
+const weight = (w: number, base = 1) => base + 0.35 * clamp((w - 0.5) * 2);
 const blue = (w: number) => mix(w, 'var(--twin-blue)');
 const red = 'var(--twin-red)';
 
@@ -37,26 +39,27 @@ function Ripples({ x, y, q, color, n = 3 }: { x: number; y: number; q: number | 
 /* 1 · Sensors: a temperature sensor on the wall, an environmental sensor on a pallet. */
 export function SensorsArt({ w, chip, blink }: { w: number; chip: number; blink: number | null }) {
   const s = ink(w);
+  const sw = weight(w);
   const on = blink !== null && blink < 1 ? (Math.floor(blink * 6) % 2 === 0 ? 1 : 0.3) : 1;
   return (
     <Frame label="sensors">
       {/* wall and floor */}
-      <polygon points="16,24 96,4 96,92 16,112" fill="var(--twin-side)" stroke={s} strokeWidth={1} />
-      <polyline points="16,112 108,140 204,116 96,92" fill="none" stroke={s} strokeWidth={1} />
+      <polygon points="16,24 96,4 96,92 16,112" fill="var(--twin-side)" stroke={s} strokeWidth={sw} />
+      <polyline points="16,112 108,140 204,116 96,92" fill="none" stroke={s} strokeWidth={sw} />
       {/* temperature sensor on the wall */}
-      <polygon points="46,40 62,36 62,58 46,62" fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
+      <polygon points="46,40 62,36 62,58 46,62" fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
       <circle cx={54} cy={45} r={2.6} fill={w > 0.5 ? 'var(--twin-blue)' : 'var(--twin-sleep)'} opacity={on} />
-      <line x1={49} y1={55} x2={59} y2={52.5} stroke={s} strokeWidth={1} />
+      <line x1={49} y1={55} x2={59} y2={52.5} stroke={s} strokeWidth={sw} />
       {/* pallet with a load and its sensor */}
-      <polygon points="118,98 150,88 182,98 150,108" fill="var(--twin-top)" stroke={s} strokeWidth={1} />
-      <polygon points="118,98 150,108 150,114 118,104" fill="var(--twin-side)" stroke={s} strokeWidth={1} />
-      <polygon points="150,108 182,98 182,104 150,114" fill="var(--twin-side-2)" stroke={s} strokeWidth={1} />
-      <polygon points="124,96 150,104 150,80 124,72" fill="var(--twin-side)" stroke={s} strokeWidth={1} />
-      <polygon points="150,104 176,96 176,72 150,80" fill="var(--twin-side-2)" stroke={s} strokeWidth={1} />
-      <polygon points="124,72 150,64 176,72 150,80" fill="var(--twin-top)" stroke={s} strokeWidth={1} />
-      <polygon points="144,70 150,68 156,70 150,72" fill="var(--twin-top)" stroke={s} strokeWidth={1} />
-      <polygon points="144,70 150,72 150,64 144,62" fill="var(--twin-top)" stroke={s} strokeWidth={1} />
-      <polygon points="150,72 156,70 156,62 150,64" fill="var(--twin-side)" stroke={s} strokeWidth={1} />
+      <polygon points="118,98 150,88 182,98 150,108" fill="var(--twin-top)" stroke={s} strokeWidth={sw} />
+      <polygon points="118,98 150,108 150,114 118,104" fill="var(--twin-side)" stroke={s} strokeWidth={sw} />
+      <polygon points="150,108 182,98 182,104 150,114" fill="var(--twin-side-2)" stroke={s} strokeWidth={sw} />
+      <polygon points="124,96 150,104 150,80 124,72" fill="var(--twin-side)" stroke={s} strokeWidth={sw} />
+      <polygon points="150,104 176,96 176,72 150,80" fill="var(--twin-side-2)" stroke={s} strokeWidth={sw} />
+      <polygon points="124,72 150,64 176,72 150,80" fill="var(--twin-top)" stroke={s} strokeWidth={sw} />
+      <polygon points="144,70 150,68 156,70 150,72" fill="var(--twin-top)" stroke={s} strokeWidth={sw} />
+      <polygon points="144,70 150,72 150,64 144,62" fill="var(--twin-top)" stroke={s} strokeWidth={sw} />
+      <polygon points="150,72 156,70 156,62 150,64" fill="var(--twin-side)" stroke={s} strokeWidth={sw} />
       <circle cx={150} cy={64.5} r={1.8} fill={w > 0.5 ? 'var(--twin-blue)' : 'var(--twin-sleep)'} opacity={on} />
       {/* the reading pops out */}
       {chip > 0.01 && (
@@ -75,6 +78,7 @@ export function SensorsArt({ w, chip, blink }: { w: number; chip: number; blink:
 /* 2 · Gateways: a gateway on the wall, hearing every sensor in range. */
 export function GatewayArt({ w, ripple, converge }: { w: number; ripple: number | null; converge: number }) {
   const s = ink(w);
+  const sw = weight(w);
   const cx = 110;
   const cy = 62;
   const sources: [number, number][] = [
@@ -84,18 +88,18 @@ export function GatewayArt({ w, ripple, converge }: { w: number; ripple: number 
   ];
   return (
     <Frame label="gateways">
-      <polygon points="40,30 180,10 180,110 40,130" fill="var(--twin-side)" stroke={s} strokeWidth={1} opacity={0.9} />
+      <polygon points="40,30 180,10 180,110 40,130" fill="var(--twin-side)" stroke={s} strokeWidth={sw} opacity={0.9} />
       {/* gateway box */}
-      <polygon points="92,56 122,50 122,76 92,82" fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
-      <polygon points="122,50 132,54 132,80 122,76" fill="var(--twin-side-2)" stroke={s} strokeWidth={1.1} />
-      <polygon points="92,56 102,60 132,54 122,50" fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
+      <polygon points="92,56 122,50 122,76 92,82" fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
+      <polygon points="122,50 132,54 132,80 122,76" fill="var(--twin-side-2)" stroke={s} strokeWidth={sw + 0.1} />
+      <polygon points="92,56 102,60 132,54 122,50" fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
       <line x1={126} y1={52} x2={130} y2={22} stroke={s} strokeWidth={1.4} strokeLinecap="round" />
       <line x1={98} y1={58} x2={96} y2={36} stroke={s} strokeWidth={1.4} strokeLinecap="round" />
       {[0, 1, 2].map((k) => (
         <circle key={k} cx={99 + k * 7} cy={72 - k * 1.4} r={1.7} fill={w > 0.5 && k === 0 ? 'var(--twin-ok)' : s} />
       ))}
       {/* the mount */}
-      <line x1={107} y1={82} x2={107} y2={96} stroke={s} strokeWidth={1} />
+      <line x1={107} y1={82} x2={107} y2={96} stroke={s} strokeWidth={sw} />
       <Ripples x={cx} y={cy} q={ripple} color="var(--twin-blue)" />
       {/* faint packets from other sensors, arriving at the same time */}
       {converge > 0 &&
@@ -113,6 +117,7 @@ export function GatewayArt({ w, ripple, converge }: { w: number; ripple: number 
 /* 3 · Platform: one chart, two tiles and the records list. */
 export function PlatformArt({ w, points, tile, rows, alert }: { w: number; points: number[]; tile: number; rows: { time: string; text: string; alert?: boolean; enter: number }[]; alert: number }) {
   const s = ink(w);
+  const sw = weight(w);
   const cx = (i: number) => 20 + i * 15;
   const cy = (v: number) => 92 - ((v - 2) / 9) * 52;
   const path = points.map((v, i) => `${i ? 'L' : 'M'}${cx(i)},${cy(v)}`).join('');
@@ -123,10 +128,10 @@ export function PlatformArt({ w, points, tile, rows, alert }: { w: number; point
   const next = 3.9;
   return (
     <Frame label="platform">
-      <rect x={8} y={6} width={204} height={138} rx={8} fill="var(--twin-card)" stroke={s} strokeWidth={1.1} />
-      <line x1={8} y1={20} x2={212} y2={20} stroke={s} strokeWidth={1} />
+      <rect x={8} y={6} width={204} height={138} rx={8} fill="var(--twin-card)" stroke={s} strokeWidth={sw + 0.1} />
+      <line x1={8} y1={20} x2={212} y2={20} stroke={s} strokeWidth={sw} />
       {[0, 1, 2].map((k) => (
-        <circle key={k} cx={18 + k * 7} cy={13} r={2} fill="none" stroke={s} strokeWidth={1} />
+        <circle key={k} cx={18 + k * 7} cy={13} r={2} fill="none" stroke={s} strokeWidth={sw} />
       ))}
       {/* chart */}
       <line x1={16} y1={cy(8)} x2={124} y2={cy(8)} stroke={w > 0.5 ? red : s} strokeDasharray="3 3" strokeWidth={1} opacity={0.8} />
@@ -137,7 +142,7 @@ export function PlatformArt({ w, points, tile, rows, alert }: { w: number; point
       {lastHigh && <line x1={cx(last - 1)} y1={cy(points[last - 1])} x2={cx(last)} y2={cy(points[last])} stroke={red} strokeWidth={1.6} />}
       <circle cx={cx(last)} cy={cy(points[last])} r={2.6} fill={lastHigh ? red : blue(w)} />
       {/* tiles */}
-      <rect x={134} y={28} width={70} height={30} rx={5} fill="none" stroke={s} strokeWidth={1} />
+      <rect x={134} y={28} width={70} height={30} rx={5} fill="none" stroke={s} strokeWidth={sw} />
       <text x={140} y={38} fontSize={7} fontFamily={MONO} fill="var(--twin-mute)">
         T-01
       </text>
@@ -181,6 +186,7 @@ export function PlatformArt({ w, points, tile, rows, alert }: { w: number; point
 /* 4 · Modules: the phone that gets the alert, a camera and tags. */
 export function ModulesArt({ w, phone, cam, tag }: { w: number; phone: number; cam: number; tag: number }) {
   const s = ink(w);
+  const sw = weight(w);
   const tick = (x: number, y: number, q: number) =>
     q > 0 ? (
       <g opacity={clamp(q * 2)}>
@@ -204,15 +210,15 @@ export function ModulesArt({ w, phone, cam, tag }: { w: number; phone: number; c
         </g>
       )}
       {/* camera */}
-      <rect x={118} y={28} width={46} height={22} rx={4} fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
-      <circle cx={170} cy={39} r={5} fill="none" stroke={s} strokeWidth={1.1} />
-      <line x1={136} y1={50} x2={136} y2={62} stroke={s} strokeWidth={1} />
-      <line x1={126} y1={62} x2={146} y2={62} stroke={s} strokeWidth={1} />
+      <rect x={118} y={28} width={46} height={22} rx={4} fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
+      <circle cx={170} cy={39} r={5} fill="none" stroke={s} strokeWidth={sw + 0.1} />
+      <line x1={136} y1={50} x2={136} y2={62} stroke={s} strokeWidth={sw} />
+      <line x1={126} y1={62} x2={146} y2={62} stroke={s} strokeWidth={sw} />
       {tick(196, 30, cam)}
       {/* tags */}
-      <rect x={118} y={92} width={26} height={30} rx={6} fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
+      <rect x={118} y={92} width={26} height={30} rx={6} fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
       <circle cx={131} cy={104} r={3} fill={w > 0.5 ? 'var(--twin-blue)' : s} />
-      <rect x={152} y={98} width={20} height={24} rx={5} fill="var(--twin-top)" stroke={s} strokeWidth={1.1} />
+      <rect x={152} y={98} width={20} height={24} rx={5} fill="var(--twin-top)" stroke={s} strokeWidth={sw + 0.1} />
       <circle cx={162} cy={108} r={2.4} fill={w > 0.5 ? 'var(--twin-blue)' : s} />
       {tick(196, 96, tag)}
     </Frame>

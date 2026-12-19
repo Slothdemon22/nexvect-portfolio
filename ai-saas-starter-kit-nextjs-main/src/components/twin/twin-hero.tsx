@@ -11,8 +11,8 @@ import { scenarios, twinTimeline as TL, type ScenarioId } from '@/content/scenar
 import { Pause, Play } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { makeProjector, makeView } from './iso';
-import { camEase, clamp, seg } from './math';
-import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, e03Temp, E03_LIMIT, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
+import { camEase, clamp, seg, win } from './math';
+import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, e03Temp, E03_LIMIT, focusAt, FOCUS_DIM, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
 import { drive, release } from '@/lib/sim';
 import { reachTime, useTheme } from '@/lib/theme';
 import { drawWorld } from './world';
@@ -22,6 +22,23 @@ const TAB_IDS: ScenarioId[] = ['climate', 'tags', 'ppe', 'sop', 'zones'];
 const TABS = TAB_IDS.map((id) => ({ s: scenarios.find((x) => x.id === id)!, c: CHAPTERS.find((c) => c.id === id)! }));
 const FLIGHT_MS = TL.flight * 1000;
 const spring = { type: 'spring' as const, stiffness: 220, damping: 26, mass: 0.9 };
+const CAMS = [...new Set(TABS.map(({ s }) => s.cam))];
+
+/** Convex hull of a few screen points (monotone chain), as an SVG points string. */
+function hull(pts: [number, number][]) {
+  const a = [...pts].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cross = (o: number[], p: number[], q: number[]) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  const half = (list: [number, number][]) => {
+    const out: [number, number][] = [];
+    for (const p of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+      out.push(p);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(a), ...half([...a].reverse())].map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+}
 
 function useClock() {
   const [now, setNow] = useState<string | null>(null);
@@ -176,10 +193,19 @@ export default function TwinHero({ className }: { className?: string }) {
   const scale = compact ? 0.64 * (1 + (TL.mobileZoom - 1) * clamp((cam.zoom - 0.92) / 0.5)) : 1;
   const P = makeProjector(cam.pitch);
   // On phones the cards sit along the bottom, so the action is framed in the upper part.
-  const view = makeView(P, cam, W, H, scale, compact ? H * (0.5 - 0.12 * clamp((cam.zoom - 0.92) / 0.5)) + 14 : H / 2 + 14);
+  // On phones the SOP card covers the lower part of the frame, so station B rides higher while it shows.
+  const sopLift = compact && !reduced ? win(t, 29.0, 37.3, 0.6, 0.6) * 64 : compact && chapter.id === 'sop' ? 64 : 0;
+  const view = makeView(P, cam, W, H, scale, compact ? H * (0.5 - 0.12 * clamp((cam.zoom - 0.92) / 0.5)) + 14 - sopLift : H / 2 + 14);
   const night = theme === 'dark' && !reduced;
   const nightSince = themeEvent?.animated && themeEvent.theme === 'dark' && typeof performance !== 'undefined' ? (performance.now() - themeEvent.at) / 1000 - lampDelay.current : Infinity;
   const world = drawWorld(P, t, { motion: !reduced, night, nightSince });
+  // Focus: the chapter's area stays at full strength, the rest of the floor steps back.
+  const focus = focusAt(t);
+  const focusHull = focus && focus.k > 0.005
+    ? hull(
+        [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, focus.box[4]].map((z) => P.p(focus.box[i * 2], focus.box[1 + j * 2], z) as [number, number])))
+      )
+    : null;
   const par = pointer.current;
   const shift = (amt: number) => `translate(${(par.x * amt).toFixed(2)} ${(par.y * amt * 0.7).toFixed(2)})`;
 
@@ -237,8 +263,26 @@ export default function TwinHero({ className }: { className?: string }) {
             <filter id="twin-desat">
               <feColorMatrix type="saturate" values={(1 - 0.7 * world.desat).toFixed(3)} />
             </filter>
+            <filter id="twin-outline" x="-40%" y="-20%" width="180%" height="140%">
+              <feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="grow" />
+              <feFlood style={{ floodColor: 'var(--twin-blue)' }} floodOpacity={win(t, 29.4, 37.2, 0.4, 0.4)} />
+              <feComposite in2="grow" operator="in" result="ring" />
+              <feMerge>
+                <feMergeNode in="ring" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="twin-feather" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+            {focusHull && (
+              <mask id="twin-focus" maskUnits="userSpaceOnUse" x={-4000} y={-4000} width={8000} height={8000} style={{ maskType: 'luminance' }}>
+                <rect x={-4000} y={-4000} width={8000} height={8000} fill="#fff" fillOpacity={1 - FOCUS_DIM * focus!.k} />
+                <polygon points={focusHull} fill="#fff" stroke="#fff" strokeWidth={18} strokeLinejoin="round" filter="url(#twin-feather)" />
+              </mask>
+            )}
             <g transform={shift(-3)} filter={world.desat > 0.01 ? 'url(#twin-desat)' : undefined}>
-              <g transform={view.transform}>
+              <g transform={view.transform} mask={focusHull ? 'url(#twin-focus)' : undefined}>
                 {world.floor}
                 {world.objects}
                 {world.fx}
@@ -250,18 +294,19 @@ export default function TwinHero({ className }: { className?: string }) {
           </svg>
 
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-steel bg-sheet/90 px-3.5 py-2 text-[0.75rem] text-mute backdrop-blur-[2px]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={tab.s.cam}
-                initial={reduced ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="truncate font-semibold text-ink"
-              >
-                {tab.s.cam}
-              </motion.span>
-            </AnimatePresence>
+            {/* Every label sits in the same cell and cross-fades, so the bar never shows a blank. */}
+            <span className="grid min-w-0">
+              {CAMS.map((c) => (
+                <span
+                  key={c}
+                  aria-hidden={c !== tab.s.cam}
+                  className="truncate font-semibold text-ink [grid-area:1/1] transition-[opacity,transform] duration-[var(--dur-base)] ease-[var(--ease-out-expo)]"
+                  style={{ opacity: c === tab.s.cam ? 1 : 0, transform: `translateY(${c === tab.s.cam ? 0 : 3}px)` }}
+                >
+                  {c}
+                </span>
+              ))}
+            </span>
             <span className="rounded-full bg-ok-soft px-2 py-0.5 font-semibold text-ok">Live</span>
             <span className="tabular-nums">{clock ?? '--:--:--'}</span>
             <AnimatePresence>
@@ -359,22 +404,27 @@ export default function TwinHero({ className }: { className?: string }) {
       </div>
 
       <div id="twin-panel" role="tabpanel" aria-labelledby={`twin-tab-${tab.s.id}`} aria-live={playing ? 'off' : 'polite'} className="pt-2 text-[0.9375rem]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={tab.s.id}
-            initial={reduced ? false : { opacity: 0, filter: 'blur(6px)', y: 4 }}
-            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, filter: 'blur(6px)', y: -2 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="grid gap-x-6 gap-y-2 sm:grid-cols-2"
-          >
-            <p className="text-mute">{tab.s.caption}</p>
-            <p className="flex gap-2.5 text-ink">
-              <span aria-hidden className={cn('mt-[0.55em] size-2 shrink-0 rounded-full', tab.s.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')} />
-              {tab.s.outcome.text}
-            </p>
-          </motion.div>
-        </AnimatePresence>
+        {/* All five captions share one grid cell: the tallest sets the height, and
+            the old text fades out while the new fades in, so nothing jumps or goes blank. */}
+        <div className="grid">
+          {TABS.map(({ s }) => {
+            const on = s.id === tab.s.id;
+            return (
+              <div
+                key={s.id}
+                aria-hidden={!on}
+                className="grid gap-x-6 gap-y-2 [grid-area:1/1] transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] sm:grid-cols-2"
+                style={{ opacity: on ? 1 : 0 }}
+              >
+                <p className="text-mute">{s.caption}</p>
+                <p className="flex gap-2.5 text-ink">
+                  <span aria-hidden className={cn('mt-[0.55em] size-2 shrink-0 rounded-full', s.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')} />
+                  {s.outcome.text}
+                </p>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

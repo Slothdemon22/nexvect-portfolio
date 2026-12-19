@@ -191,6 +191,7 @@ export function IndustryRowList({ rows, size = 'lg' }: { rows: IndustryRow[]; si
   const sx = useSpring(x, { stiffness: spring.ui.stiffness, damping: spring.ui.damping });
   const sy = useSpring(y, { stiffness: spring.ui.stiffness, damping: spring.ui.damping });
   const [overArrow, setOverArrow] = useState(false);
+  const labelRef = useRef<HTMLDivElement>(null);
   const [finePointer, setFinePointer] = useState(false);
   useEffect(() => setFinePointer(window.matchMedia('(hover: hover) and (pointer: fine)').matches), []);
   const showLabel = finePointer && !reduced && active !== null && how.current === 'pointer' && !overArrow;
@@ -203,8 +204,27 @@ export function IndustryRowList({ rows, size = 'lg' }: { rows: IndustryRow[]; si
         if (e.pointerType !== 'mouse' || !listRef.current) return;
         const r = listRef.current.getBoundingClientRect();
         const first = active === null;
-        x.set(e.clientX - r.left + 18);
-        y.set(e.clientY - r.top + 18);
+        // Keep the label inside the row it describes: it sits below-right of the
+        // cursor and flips to the left near the row's right edge.
+        const row = (e.target as Element).closest('li')?.getBoundingClientRect();
+        const lw = labelRef.current?.offsetWidth ?? 140;
+        const lh = labelRef.current?.offsetHeight ?? 30;
+        const cx = e.clientX - r.left;
+        const cy = e.clientY - r.top;
+        let lx = cx + 18;
+        let ly = cy + 18;
+        if (row) {
+          const left = row.left - r.left + 8;
+          const right = row.right - r.left - 8;
+          const top = row.top - r.top + 8;
+          const bottom = row.bottom - r.top - 8;
+          if (lx + lw > right) lx = cx - 18 - lw;
+          lx = Math.min(Math.max(lx, left), right - lw);
+          if (ly + lh > bottom) ly = cy - 18 - lh;
+          ly = Math.min(Math.max(ly, top), bottom - lh);
+        }
+        x.set(lx);
+        y.set(ly);
         if (first) {
           sx.jump(x.get());
           sy.jump(y.get());
@@ -231,6 +251,7 @@ export function IndustryRowList({ rows, size = 'lg' }: { rows: IndustryRow[]; si
       </ul>
       {finePointer && (
         <motion.div
+          ref={labelRef}
           aria-hidden
           className="pointer-events-none absolute top-0 left-0 z-10 hidden items-center gap-1.5 rounded-md bg-ink px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-paper lg:flex"
           style={{ x: sx, y: sy }}

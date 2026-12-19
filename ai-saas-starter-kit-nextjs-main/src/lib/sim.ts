@@ -255,6 +255,17 @@ export function primeExcursion(inMs: number) {
   nextEventAt = Math.min(nextEventAt || Infinity, simTime + inMs);
 }
 
+/** Give one story the floor: a running event recovers at its next update, and
+    the next one waits at least `ms`. The platform panel calls this while
+    chiller 2 (T-05) climbs over its limit, so two sensors are not red together for long. */
+export function holdEvents(ms: number) {
+  if (excursion) {
+    excursion.peakAt = Math.min(excursion.peakAt, simTime);
+    excursion.endAt = Math.min(excursion.endAt, simTime);
+  }
+  nextEventAt = Math.max(nextEventAt, simTime + ms);
+}
+
 /* ───────── React ───────── */
 
 /** Keeps the clock running while the calling component is mounted. */

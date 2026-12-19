@@ -159,18 +159,26 @@ export const SOP_STEPS = [
 export const SOP_SKIP_SEEN = 34.3;
 const SOP_REST: P3 = [14.25, 17.25, 1.0];
 
+/** Reach is exaggerated around the operator's chest so each step reads at hero size. */
+const SOP_BODY: P3 = [14.0, 17.3, 1.0];
+const REACH = 1.4;
+const reach = (h: P3): P3 => [SOP_BODY[0] + (h[0] - SOP_BODY[0]) * REACH, SOP_BODY[1] + (h[1] - SOP_BODY[1]) * REACH, h[2] + 0.12];
+
+/** The hand arrives at each step's place on its beat, holds there through the
+    tick on the checklist (a short pause), then travels to the next one. */
 export function sopHand(t: number): P3 {
-  const keys: { at: number; p: P3 }[] = [{ at: 29.6, p: SOP_REST }];
-  for (const s of SOP_STEPS) if (!s.skipped) keys.push({ at: s.at, p: s.hand });
-  keys.push({ at: 35.0, p: SOP_REST });
-  if (t <= keys[0].at || t >= keys[keys.length - 1].at + 0.5) return SOP_REST;
-  for (let i = keys.length - 1; i >= 0; i--) {
-    if (t >= keys[i].at) {
-      const a = keys[i];
-      const b = keys[i + 1] ?? keys[i];
-      const p = easeInOut(clamp((t - a.at) / 0.45));
-      return [lerp(a.p[0], b.p[0], p), lerp(a.p[1], b.p[1], p), lerp(a.p[2], b.p[2], p) + Math.sin(p * Math.PI) * 0.12];
-    }
+  const keys: { at: number; p: P3; hold: number }[] = [{ at: 29.6, p: SOP_REST, hold: 0.1 }];
+  for (const s of SOP_STEPS) if (!s.skipped) keys.push({ at: s.at, p: reach(s.hand), hold: 0.5 });
+  keys.push({ at: 35.0, p: SOP_REST, hold: 0 });
+  if (t <= keys[0].at || t >= keys[keys.length - 1].at) return SOP_REST;
+  for (let i = keys.length - 2; i >= 0; i--) {
+    const a = keys[i];
+    if (t < a.at) continue;
+    const b = keys[i + 1];
+    const leave = a.at + Math.min(a.hold, (b.at - a.at) * 0.6);
+    if (t < leave) return a.p;
+    const p = easeInOut(clamp((t - leave) / (b.at - leave)));
+    return [lerp(a.p[0], b.p[0], p), lerp(a.p[1], b.p[1], p), lerp(a.p[2], b.p[2], p) + Math.sin(p * Math.PI) * 0.22];
   }
   return SOP_REST;
 }
@@ -239,3 +247,33 @@ export function alertAt(t: number) {
 }
 
 export const OK_TOAST = { title: 'All sensors in range', detail: '12 sensors reporting' };
+
+/* ───────── Focus ───────── */
+
+/** The part of the floor each chapter is about, as a box [x0, y0, x1, y1, height].
+    Everything outside it dims while the chapter plays; the wide shots have none. */
+export const FOCUS: Partial<Record<string, [number, number, number, number, number]>> = {
+  climate: [9.4, -0.6, 20.6, 10.6, 3.4],
+  tags: [1.2, 10.8, 30.2, 19.6, 2.6],
+  ppe: [3, 12.2, 30, 23.8, 2.6],
+  sop: [10.6, 12.6, 17.6, 19.4, 2.2],
+  zones: [30.4, 11.4, 39.6, 22.4, 3.0],
+};
+export const FOCUS_DIM = 0.55; // outside drops to ~0.45 opacity
+
+/** Where the focus is now and how strongly the outside is dimmed. Between two
+    chapters the box glides with the camera's dolly; from and to the wide shots
+    the dim eases in and out over 0.4 s. */
+export function focusAt(t: number): { box: number[]; k: number } | null {
+  const i = chapterIndexAt(t);
+  const c = CHAPTERS[i];
+  const box = FOCUS[c.id];
+  if (!box) return null;
+  const prev = i > 0 ? FOCUS[CHAPTERS[i - 1].id] : undefined;
+  const next = i < CHAPTERS.length - 1 ? FOCUS[CHAPTERS[i + 1].id] : undefined;
+  const p = camEase(seg(t, c.start, c.start + DOLLY));
+  const now = prev ? box.map((v, j) => lerp(prev[j], v, p)) : box;
+  const kIn = prev ? 1 : smooth(seg(t, c.start, c.start + 0.4));
+  const kOut = next ? 1 : 1 - smooth(seg(t, c.end - 0.4, c.end));
+  return { box: now, k: Math.min(kIn, kOut) };
+}

@@ -208,8 +208,9 @@ function Person({ P, w, helmet = true, t, hand, tone, id }: { P: Projector; w: W
       {/* arms */}
       <line x1={sx - half + 1} y1={sy + 2} x2={sx - half - 1 - step * 0.4} y2={sy + 0.5 * UNIT} stroke={INK} strokeWidth={1.2} {...hair} />
       {handPt ? (
-        <polyline points={pts([[sx + half - 1, sy + 2], [lerp(sx + half, handPt[0], 0.5) + 2, lerp(sy, handPt[1], 0.5) + 4], handPt])} fill="none" stroke={INK} strokeWidth={1.2} {...hair} />
-      ) : (
+        <polyline points={pts([[sx + half - 1, sy + 2], [lerp(sx + half, handPt[0], 0.5) + 2, lerp(sy, handPt[1], 0.5) + 4], handPt])} fill="none" stroke={INK} strokeWidth={1.6} {...hair} />
+      ) : null}
+      {handPt ? <circle cx={handPt[0]} cy={handPt[1]} r={2.3} fill={TOP} stroke={INK} strokeWidth={1.1} {...hair} /> : (
         <line x1={sx + half - 1} y1={sy + 2} x2={sx + half + 1 + step * 0.4} y2={sy + 0.5 * UNIT} stroke={INK} strokeWidth={1.2} {...hair} />
       )}
       <circle cx={cx} cy={cy} r={0.13 * UNIT} fill={TOP} stroke={INK} strokeWidth={1.1} {...hair} />
@@ -616,7 +617,9 @@ export function drawWorld(P: Projector, t: number, opts: { motion: boolean; nigh
     const sway = (k: number): Walker => ({ at: [STATIONS[k].x + Math.sin(t * 0.8 + k) * 0.12, OPERATOR_Y], heading: 1, moving: false });
     const ppeMiss = seg(t, 24.6, 25.0) > 0 && t < 28.9;
     items.push({ d: STATIONS[0].x + OPERATOR_Y, el: <g key="opA" opacity={appear}><Person P={P} w={sway(0)} t={t} id="opA" /></g> });
-    items.push({ d: STATIONS[1].x + OPERATOR_Y, el: <g key="opB" opacity={appear}><Person P={P} w={sway(1)} t={t} id="opB" hand={sopHand(t)} /></g> });
+    // During the SOP chapter the worker at station B carries a brand-blue outline.
+    const sopOn = win(t, 29.4, 37.2, 0.4, 0.4);
+    items.push({ d: STATIONS[1].x + OPERATOR_Y, el: <g key="opB" opacity={appear} filter={sopOn > 0.02 ? 'url(#twin-outline)' : undefined}><Person P={P} w={sway(1)} t={t} id="opB" hand={sopHand(t)} /></g> });
     items.push({ d: STATIONS[2].x + OPERATOR_Y, el: <g key="opC" opacity={appear}><Person P={P} w={sway(2)} t={t} id="opC" helmet={false} tone={ppeMiss ? RED : undefined} /></g> });
     const wa = walkerAisle(t);
     items.push({ d: wa.at[0] + wa.at[1], el: <g key="wa" opacity={appear}><Person P={P} w={wa} t={t} id="wa" /></g> });
@@ -626,6 +629,57 @@ export function drawWorld(P: Projector, t: number, opts: { motion: boolean; nigh
     const fk = forklift(t);
     items.push({ d: fk.at[0] + fk.at[1], el: <g key="fk" opacity={appear}><Forklift P={P} t={t} /></g> });
     items.push({ d: 35 + 17.5 + 0.7, el: <g key="robot" opacity={appear}><Robot P={P} t={t} /></g> });
+
+    /* Robot cell context: fence posts with a top rail (open where people walk in),
+       the end of the conveyor, and a warning sign at the cell's corner. */
+    const FENCE: [P2, P2][] = [
+      [ZONE_B[0], ZONE_B[1]],
+      [ZONE_B[1], ZONE_B[2]],
+      [ZONE_B[2], ZONE_B[3]],
+      [ZONE_B[4], ZONE_B[0]],
+    ];
+    FENCE.forEach(([a, b], e) => {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.round(len / 1.3));
+      for (let i = 0; i <= n; i++) {
+        const x = lerp(a[0], b[0], i / n);
+        const y = lerp(a[1], b[1], i / n);
+        items.push({ d: x + y + 0.05, el: <g key={`fp-${e}-${i}`} opacity={appear}>{line(P, [x, y, 0], [x, y, 1.15], { stroke: INK, strokeWidth: 1.5 })}</g> });
+      }
+      for (let i = 0; i < n; i++) {
+        const x0 = lerp(a[0], b[0], i / n);
+        const y0 = lerp(a[1], b[1], i / n);
+        const x1 = lerp(a[0], b[0], (i + 1) / n);
+        const y1 = lerp(a[1], b[1], (i + 1) / n);
+        items.push({
+          d: (x0 + x1) / 2 + (y0 + y1) / 2 + 0.04,
+          el: (
+            <g key={`fr-${e}-${i}`} opacity={appear}>
+              {line(P, [x0, y0, 1.15], [x1, y1, 1.15], { stroke: INK, strokeWidth: 1.1 })}
+              {line(P, [x0, y0, 0.6], [x1, y1, 0.6], { stroke: LINE, strokeWidth: 0.9 })}
+            </g>
+          ),
+        });
+      }
+    });
+    // Conveyor end: the belt runs out onto a short end table with a tote waiting.
+    items.push({ d: 29.6 + 16 + 0.3, el: <g key="belt-end" opacity={appear}>{boxFaces(P, 29, 15.3, 0, 1.3, 1.4, 0.75, 'belt-end')}{boxFaces(P, 29.25, 15.5, 0.75, 0.8, 0.9, 0.4, 'belt-tote', [TOP, SIDE, SIDE2])}</g> });
+    // Warning sign on a post at the cell's front corner.
+    {
+      const [sx, sy] = P.p(31.3, 13.6, 1.9);
+      const r = 0.36 * UNIT;
+      items.push({
+        d: 31.3 + 13.6 + 0.2,
+        el: (
+          <g key="warn" opacity={appear}>
+            {line(P, [31.3, 13.6, 0], [31.3, 13.6, 1.6], { stroke: INK, strokeWidth: 1.3 })}
+            <polygon points={`${sx},${sy - r} ${sx + r * 0.95},${sy + r * 0.7} ${sx - r * 0.95},${sy + r * 0.7}`} fill={TOP} stroke={RED} strokeWidth={1.6} {...hair} />
+            <line x1={sx} y1={sy - r * 0.3} x2={sx} y2={sy + r * 0.22} stroke={RED} strokeWidth={1.6} {...hair} />
+            <circle cx={sx} cy={sy + r * 0.45} r={1.1} fill={RED} />
+          </g>
+        ),
+      });
+    }
   }
 
   /* Packets: a reading travels to its gateway, rings it, then rises to the platform. */

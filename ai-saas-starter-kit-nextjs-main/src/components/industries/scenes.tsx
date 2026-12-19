@@ -11,7 +11,7 @@ const BLUE = 'var(--twin-blue)';
 const RED = 'var(--twin-red)';
 const INK = 'var(--c-ink)';
 const MUTE = 'var(--c-mute)';
-const LINE = 'color-mix(in srgb, var(--c-ink) 22%, transparent)';
+const LINE = 'color-mix(in srgb, var(--c-ink) 38%, transparent)';
 const mono = { fontFamily: 'var(--font-mono)', fontSize: 9.5 } as const;
 
 const W = 360;
@@ -19,7 +19,7 @@ const H = 64;
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-16 w-full max-w-[30rem]" aria-hidden preserveAspectRatio="xMinYMid meet">
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-[4.8rem] w-full max-w-[36rem]" aria-hidden preserveAspectRatio="xMinYMid meet">
       {children}
     </svg>
   );
