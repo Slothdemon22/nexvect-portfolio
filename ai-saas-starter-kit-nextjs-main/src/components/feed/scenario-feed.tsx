@@ -103,7 +103,7 @@ export default function ScenarioFeed({
 
   const frame = (
         <div
-          className="feed-frame relative overflow-hidden rounded-xl border border-steel bg-white"
+          className="feed-frame relative overflow-hidden rounded-xl border border-steel bg-sheet"
           // The scene is zoomed on small screens; --pan slides it to where the action is.
           style={{ '--pan': `${active.pan}%` } as CSSProperties}
         >
@@ -123,7 +123,7 @@ export default function ScenarioFeed({
               )}
             </motion.div>
           </AnimatePresence>
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-steel bg-white/90 px-3.5 py-2 text-[0.75rem] text-mute backdrop-blur-[2px]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-steel bg-sheet/90 px-3.5 py-2 text-[0.75rem] text-mute backdrop-blur-[2px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={active.cam}
@@ -147,7 +147,7 @@ export default function ScenarioFeed({
                 setAuto((v) => !v);
               }}
               aria-label={auto ? 'Pause the rotating scenarios' : 'Play the rotating scenarios'}
-              className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-md border border-steel bg-white px-2.5 py-1.5 text-[0.75rem] text-mute transition-colors hover:border-ink/40 hover:text-ink"
+              className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-md border border-steel bg-sheet px-2.5 py-1.5 text-[0.75rem] text-mute transition-colors hover:border-ink/40 hover:text-ink"
             >
               {auto ? <Pause /> : <Play />}
               {auto ? 'pause' : 'play'}

@@ -3,32 +3,27 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  /* Body and product UI use Plus Jakarta Sans, the Omni Field app's own font. Archivo stays for headlines. */
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* Fonts and colours come from the theme variables below, so light/dark and the palette options can switch them. */
+  --font-sans: var(--theme-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--theme-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
 
-  /* Colours are taken from the Omni Field app (MedicalFrontend/app/globals.css), so the site and the product read as one brand. */
-  /* Grounds */
-  --color-hull: #0c4a6e;        /* Omni Field sidebar petrol: footer and the one dark band */
-  --color-hull-raised: #075985;
-  --color-paper: #f7fafc;       /* app surface */
-  --color-sheet: #ffffff;
-
-  /* Ink and line */
-  --color-ink: #0f172a;
-  --color-mute: #64748b;
-  --color-steel: #e2e8f0;
-
-  /* Brand blue for actions and data; red only for an alert, as in the app */
-  --color-signal: #0369a1;
-  --color-signal-deep: #0c4a6e;
-  --color-signal-soft: #e0f2fe;
-  --color-alert: #b42318;
-  --color-alert-deep: #7a271a;
-  --color-alert-soft: #fee4e2;
-  --color-ok: #067647;
-  --color-ok-soft: #dcfae6;
+  --color-hull: var(--c-hull);
+  --color-hull-raised: var(--c-hull-raised);
+  --color-paper: var(--c-paper);
+  --color-sheet: var(--c-sheet);
+  --color-ink: var(--c-ink);
+  --color-mute: var(--c-mute);
+  --color-steel: var(--c-steel);
+  --color-signal: var(--c-signal);
+  --color-on-signal: var(--c-on-signal);
+  --color-signal-deep: var(--c-signal-deep);
+  --color-signal-soft: var(--c-signal-soft);
+  --color-alert: var(--c-alert);
+  --color-alert-deep: var(--c-alert-deep);
+  --color-alert-soft: var(--c-alert-soft);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
 
   --text-d1: clamp(2.5rem, 5vw + 0.75rem, 5.75rem);
   --text-d2: clamp(2rem, 3.1vw + 0.75rem, 4rem);
@@ -38,6 +33,190 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ───────── Themes ─────────
+   data-theme switches light and dark; data-palette picks one of three looks.
+   "instrument" (default) takes its colours and font from the Omni Field app. */
+
+:root {
+  color-scheme: light;
+  --theme-sans: var(--font-jakarta);
+  --theme-display: var(--font-archivo);
+
+  --c-paper: #f7fafc;
+  --c-sheet: #ffffff;
+  --c-ink: #0f172a;
+  --c-mute: #64748b;
+  --c-steel: #e2e8f0;
+  --c-signal: #0369a1;
+  --c-on-signal: #ffffff;
+  --c-signal-deep: #0c4a6e;
+  --c-signal-soft: #e0f2fe;
+  --c-alert: #b42318;
+  --c-alert-deep: #7a271a;
+  --c-alert-soft: #fee4e2;
+  --c-ok: #067647;
+  --c-ok-soft: #dcfae6;
+  --c-hull: #0c4a6e;
+  --c-hull-raised: #075985;
+
+  --ink-rgb: 15 23 42;
+  --scene-bg: #ffffff;
+  --scene-body: #f1f5f9;
+  --scene-floor: #eef2f6;
+  --scene-floor-2: #e2e8f0;
+  --scene-ink: #0f172a;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-paper: #0f1418;
+  --c-sheet: #151b20;
+  --c-ink: #e6ebef;
+  --c-mute: #93a1ad;
+  --c-steel: #27313a;
+  --c-signal: #6aa7d3;
+  --c-on-signal: #0b1116;
+  --c-signal-deep: #a9cbe4;
+  --c-signal-soft: #15293a;
+  --c-alert: #f0715f;
+  --c-alert-deep: #f7a99d;
+  --c-alert-soft: #3a1814;
+  --c-ok: #5cc58e;
+  --c-ok-soft: #12291d;
+  --c-hull: #0c2433;
+  --c-hull-raised: #113247;
+
+  --ink-rgb: 230 235 239;
+  --scene-bg: #151b20;
+  --scene-body: #1b232a;
+  --scene-floor: #182027;
+  --scene-floor-2: #202a33;
+  --scene-ink: #e6ebef;
+}
+
+/* Field kit: warm paper, graphite, safety orange for alerts. IBM Plex Sans. */
+[data-palette='fieldkit'] {
+  --theme-sans: var(--font-plex);
+  --theme-display: var(--font-plex);
+  --c-paper: #f4f2ed;
+  --c-sheet: #fffdf9;
+  --c-ink: #1b1a17;
+  --c-mute: #6b665c;
+  --c-steel: #e3ded3;
+  --c-signal: #1b1a17;
+  --c-on-signal: #fffdf9;
+  --c-signal-deep: #000000;
+  --c-signal-soft: #ece8df;
+  --c-alert: #d9480f;
+  --c-alert-deep: #8a2d06;
+  --c-alert-soft: #fde8dc;
+  --c-ok: #3d7a3a;
+  --c-ok-soft: #e3efdd;
+  --c-hull: #1b1a17;
+  --c-hull-raised: #2a2824;
+  --ink-rgb: 27 26 23;
+  --scene-bg: #fffdf9;
+  --scene-body: #f2efe8;
+  --scene-floor: #efebe3;
+  --scene-floor-2: #e3ded3;
+  --scene-ink: #1b1a17;
+}
+
+[data-palette='fieldkit'][data-theme='dark'] {
+  --c-paper: #131210;
+  --c-sheet: #1b1a17;
+  --c-ink: #ece8df;
+  --c-mute: #a19c91;
+  --c-steel: #302d28;
+  --c-signal: #ece8df;
+  --c-on-signal: #1b1a17;
+  --c-signal-deep: #ffffff;
+  --c-signal-soft: #2a2824;
+  --c-alert: #f76b2b;
+  --c-alert-deep: #ffa47a;
+  --c-alert-soft: #3b1d0e;
+  --c-ok: #7cbf6f;
+  --c-ok-soft: #1d2a1a;
+  --c-hull: #0c0b0a;
+  --c-hull-raised: #1b1a17;
+  --ink-rgb: 236 232 223;
+  --scene-bg: #1b1a17;
+  --scene-body: #23211d;
+  --scene-floor: #201e1b;
+  --scene-floor-2: #2c2925;
+  --scene-ink: #ece8df;
+}
+
+/* Cold steel: cool grey-green ground, deep green for data and actions, red for alerts. Instrument Sans. */
+[data-palette='coldsteel'] {
+  --theme-sans: var(--font-instrument);
+  --theme-display: var(--font-instrument);
+  --c-paper: #f3f6f5;
+  --c-sheet: #ffffff;
+  --c-ink: #0f1f1a;
+  --c-mute: #5c6e68;
+  --c-steel: #dce4e1;
+  --c-signal: #0d6b55;
+  --c-on-signal: #ffffff;
+  --c-signal-deep: #0a4a3b;
+  --c-signal-soft: #ddf1ea;
+  --c-alert: #c2361f;
+  --c-alert-deep: #7f2213;
+  --c-alert-soft: #fbe5e1;
+  --c-ok: #0d6b55;
+  --c-ok-soft: #ddf1ea;
+  --c-hull: #0a3a2f;
+  --c-hull-raised: #0d4b3d;
+  --ink-rgb: 15 31 26;
+  --scene-bg: #ffffff;
+  --scene-body: #eef3f1;
+  --scene-floor: #ecf1ef;
+  --scene-floor-2: #dce4e1;
+  --scene-ink: #0f1f1a;
+}
+
+[data-palette='coldsteel'][data-theme='dark'] {
+  --c-paper: #0c1311;
+  --c-sheet: #121a17;
+  --c-ink: #e2ebe7;
+  --c-mute: #8ea29b;
+  --c-steel: #22302b;
+  --c-signal: #55c09d;
+  --c-on-signal: #08110e;
+  --c-signal-deep: #9fdcc6;
+  --c-signal-soft: #12302a;
+  --c-alert: #f2775f;
+  --c-alert-deep: #f8ac9c;
+  --c-alert-soft: #3a1913;
+  --c-ok: #55c09d;
+  --c-ok-soft: #12302a;
+  --c-hull: #08211b;
+  --c-hull-raised: #0d3128;
+  --ink-rgb: 226 235 231;
+  --scene-bg: #121a17;
+  --scene-body: #18221e;
+  --scene-floor: #151f1b;
+  --scene-floor-2: #1e2b26;
+  --scene-ink: #e2ebe7;
+}
+
+/* The theme sweep: the new theme is revealed by a diagonal edge gliding from the top-right corner to the bottom-left. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Browsers without view transitions get a short crossfade of colours instead. */
+html.theme-fade,
+html.theme-fade * {
+  transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease, fill 0.45s ease, stroke 0.45s ease !important;
 }
 
 @layer base {

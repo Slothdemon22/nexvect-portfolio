@@ -39,7 +39,7 @@ export default function HeroStage({
             exit={reduced ? undefined : { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.25 } }}
             transition={{ type: 'spring', stiffness: 220, damping: 26, mass: 0.9 }}
             className={cn(
-              'flex items-start gap-3 rounded-xl border bg-white p-3.5 text-ink shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)]',
+              'flex items-start gap-3 rounded-xl border bg-sheet p-3.5 text-ink shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)]',
               alert ? 'border-alert/30' : 'border-steel'
             )}
           >

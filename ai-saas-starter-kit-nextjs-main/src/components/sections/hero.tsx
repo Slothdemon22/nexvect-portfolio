@@ -8,7 +8,7 @@ import TelemetryTicker from './telemetry-ticker';
  */
 export default function Hero() {
   return (
-    <section className="relative overflow-x-clip bg-white text-ink">
+    <section className="relative overflow-x-clip bg-sheet text-ink">
       <div className="shell grid items-center gap-x-6 gap-y-14 pt-32 pb-16 lg:min-h-[min(54rem,100svh)] lg:grid-cols-12 lg:pt-36 lg:pb-20">
         <div className="relative z-10 min-w-0 lg:col-span-5">
           <p className="mb-6 text-sm font-semibold text-signal">Omni Field by NexVect</p>

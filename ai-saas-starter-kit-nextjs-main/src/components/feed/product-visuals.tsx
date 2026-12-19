@@ -7,11 +7,11 @@ import { cn } from '@/lib/utils';
  * verified SOP run and a site perimeter plan.
  */
 
-const SIGNAL = '#0369a1';
-const ALERT = '#b42318';
-const HULL = '#ffffff';
-const LINE = 'rgba(15,23,42,0.45)';
-const FAINT = 'rgba(15,23,42,0.16)';
+const SIGNAL = 'var(--c-signal)';
+const ALERT = 'var(--c-alert)';
+const HULL = 'var(--scene-bg)';
+const LINE = 'rgb(var(--ink-rgb) / 0.45)';
+const FAINT = 'rgb(var(--ink-rgb) / 0.16)';
 const MONO = 'var(--font-jetbrains), ui-monospace, monospace';
 
 function Label({
@@ -27,7 +27,7 @@ function Label({
   tone?: 'ok' | 'alert' | 'plain';
   filled?: boolean;
 }) {
-  const color = tone === 'ok' ? SIGNAL : tone === 'alert' ? ALERT : 'rgba(15,23,42,0.7)';
+  const color = tone === 'ok' ? SIGNAL : tone === 'alert' ? ALERT : 'rgb(var(--ink-rgb) / 0.7)';
   const w = text.length * 7.2 + 12;
   return (
     <g>
@@ -91,7 +91,7 @@ function ClimateBoard() {
   const th = 110;
   return (
     <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="A board of six sensors with their current temperature and trend. Environmental sensors also show signal strength. One temperature sensor is above its limit and highlighted.">
-      <rect width={640} height={400} fill="#ffffff" />
+      <rect width={640} height={400} fill="var(--scene-bg)" />
 
       {BOARD.map((s, i) => {
         const x = 24 + (i % 2) * (tw + 12);
@@ -101,10 +101,10 @@ function ClimateBoard() {
           <g key={s.id}>
             <rect x={x} y={y} width={tw} height={th} fill={HULL} stroke={s.alert ? ALERT : FAINT} strokeWidth={s.alert ? 1.5 : 1} />
             <SensorGlyph kind={s.kind} x={x + 18} y={y + 20} color={color} />
-            <text x={x + 32} y={y + 24.5} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="#0f172a">{s.id}</text>
-            <text x={x + tw - 12} y={y + 24.5} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.55)">{s.place}</text>
-            <text x={x + 12} y={y + 62} fontSize={24} fontFamily={MONO} fontWeight={700} fill={s.alert ? ALERT : '#0f172a'}>{s.value}</text>
-            <text x={x + tw - 12} y={y + 62} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={s.alert ? ALERT : 'rgba(15,23,42,0.6)'}>
+            <text x={x + 32} y={y + 24.5} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="var(--scene-ink)">{s.id}</text>
+            <text x={x + tw - 12} y={y + 24.5} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.55)">{s.place}</text>
+            <text x={x + 12} y={y + 62} fontSize={24} fontFamily={MONO} fontWeight={700} fill={s.alert ? ALERT : 'var(--scene-ink)'}>{s.value}</text>
+            <text x={x + tw - 12} y={y + 62} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={s.alert ? ALERT : 'rgb(var(--ink-rgb) / 0.6)'}>
               {s.alert ? 'above limit' : (s.rssi ?? '')}
             </text>
             {s.alert && <path d={`M${x + 12},${y + 84} H${x + tw - 12}`} stroke={ALERT} strokeOpacity={0.7} strokeDasharray="4 4" />}
@@ -115,8 +115,8 @@ function ClimateBoard() {
 
       {/* Detail: the sensor that needs attention */}
       <g>
-        <text x={432} y={40} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="#0f172a">T-05 chiller 2</text>
-        <text x={616} y={40} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.5)">last 24 h</text>
+        <text x={432} y={40} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="var(--scene-ink)">T-05 chiller 2</text>
+        <text x={616} y={40} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.5)">last 24 h</text>
         <rect x={432} y={52} width={184} height={128} fill={HULL} stroke={FAINT} />
         <rect x={432} y={110} width={184} height={46} fill={SIGNAL} fillOpacity={0.06} />
         <path d="M432,110 H616" stroke={ALERT} strokeDasharray="5 4" />
@@ -136,8 +136,8 @@ function ClimateBoard() {
       ].map(([k, v, tone], i) => (
         <g key={k}>
           <path d={`M432,${206 + i * 42} H616`} stroke={FAINT} />
-          <text x={432} y={231 + i * 42} fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.55)">{k}</text>
-          <text x={616} y={231 + i * 42} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={tone === 'alert' ? ALERT : '#0f172a'}>{v}</text>
+          <text x={432} y={231 + i * 42} fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.55)">{k}</text>
+          <text x={616} y={231 + i * 42} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={tone === 'alert' ? ALERT : 'var(--scene-ink)'}>{v}</text>
         </g>
       ))}
       <path d="M432,374 H616" stroke={FAINT} />
@@ -199,7 +199,7 @@ const TELEMETRY = [
 function LiveMap() {
   return (
     <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="Live map of a site showing worker, asset and environmental tags at their positions, the gateways that detect them, and a telemetry list with signal strength and temperature.">
-      <rect width={640} height={400} fill="#ffffff" />
+      <rect width={640} height={400} fill="var(--scene-bg)" />
 
       {/* Gateway coverage */}
       {GATEWAYS.map((g) => (
@@ -210,19 +210,19 @@ function LiveMap() {
       {ROOMS.map((r) => (
         <g key={r.name}>
           <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke={LINE} strokeWidth={1.25} />
-          <text x={r.x + 8} y={r.y + 17} fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.5)">
+          <text x={r.x + 8} y={r.y + 17} fontSize={11} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.5)">
             {r.name}
           </text>
         </g>
       ))}
       {/* Doorways */}
-      <path d="M164,96 v26 M164,286 v24 M288,286 v24 M84,170 h28 M340,236 h30" stroke="#ffffff" strokeWidth={4} />
+      <path d="M164,96 v26 M164,286 v24 M288,286 v24 M84,170 h28 M340,236 h30" stroke="var(--scene-bg)" strokeWidth={4} />
 
       {/* A worker's path through the site */}
       <path className="dash-flow" d="M62,232 L98,186 L98,150 L150,108 L208,86" fill="none" stroke={SIGNAL} strokeWidth={1.5} strokeDasharray="6 10" strokeOpacity={0.8} />
 
       {GATEWAYS.map((g) => (
-        <rect key={`g-${g.x}-${g.y}`} x={g.x - 5} y={g.y - 5} width={10} height={10} transform={`rotate(45 ${g.x} ${g.y})`} fill="#ffffff" stroke="#0f172a" strokeWidth={1.5} />
+        <rect key={`g-${g.x}-${g.y}`} x={g.x - 5} y={g.y - 5} width={10} height={10} transform={`rotate(45 ${g.x} ${g.y})`} fill="var(--scene-bg)" stroke="var(--scene-ink)" strokeWidth={1.5} />
       ))}
 
       {MAP_TAGS.map((t) => (
@@ -235,8 +235,8 @@ function LiveMap() {
 
       {/* Telemetry */}
       <g>
-        <text x={452} y={54} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="#0f172a">telemetry</text>
-        <text x={616} y={54} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.5)">live</text>
+        <text x={452} y={54} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill="var(--scene-ink)">telemetry</text>
+        <text x={616} y={54} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.5)">live</text>
         {TELEMETRY.map((t, i) => {
           const y = 68 + i * 56;
           const color = t.alert ? ALERT : SIGNAL;
@@ -244,9 +244,9 @@ function LiveMap() {
             <g key={t.id}>
               <path d={`M452,${y} H616`} stroke={FAINT} />
               <text x={452} y={y + 22} fontSize={12.5} fontFamily={MONO} fontWeight={600} fill={color}>{t.id}</text>
-              <text x={616} y={y + 22} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.6)">{t.kind}</text>
-              <text x={452} y={y + 42} fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.85)">{t.zone}</text>
-              <text x={616} y={y + 42} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={t.alert ? ALERT : '#0f172a'}>{t.value}</text>
+              <text x={616} y={y + 22} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.6)">{t.kind}</text>
+              <text x={452} y={y + 42} fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.85)">{t.zone}</text>
+              <text x={616} y={y + 42} textAnchor="end" fontSize={11.5} fontFamily={MONO} fill={t.alert ? ALERT : 'var(--scene-ink)'}>{t.value}</text>
             </g>
           );
         })}
@@ -254,14 +254,14 @@ function LiveMap() {
       </g>
 
       {/* Legend */}
-      <g fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.65)">
+      <g fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.65)">
         <TagMark kind="worker" x={458} y={314} />
         <text x={472} y={318}>worker tag</text>
         <TagMark kind="asset" x={458} y={334} />
         <text x={472} y={338}>asset tag</text>
         <TagMark kind="env" x={458} y={354} />
         <text x={472} y={358}>environmental sensor</text>
-        <rect x={453} y={369} width={10} height={10} transform="rotate(45 458 374)" fill="#ffffff" stroke="#0f172a" strokeWidth={1.5} />
+        <rect x={453} y={369} width={10} height={10} transform="rotate(45 458 374)" fill="var(--scene-bg)" stroke="var(--scene-ink)" strokeWidth={1.5} />
         <text x={472} y={378}>gateway</text>
       </g>
     </svg>
@@ -305,7 +305,7 @@ function Heatmap() {
   }
   return (
     <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="Floor plan heat-map showing where time is spent on the line, with a bottleneck highlighted at station B.">
-      <rect width={640} height={400} fill="#ffffff" />
+      <rect width={640} height={400} fill="var(--scene-bg)" />
       {cells}
       {/* Walls, line and stations */}
       <rect x={OX} y={OY} width={COLS * CELL} height={ROWS * CELL} fill="none" stroke={LINE} strokeWidth={1.5} />
@@ -316,7 +316,7 @@ function Heatmap() {
         return (
           <g key={s}>
             <rect x={x} y={OY + 2 * CELL - 4} width={56} height={40} fill="none" stroke={LINE} />
-            <text x={x + 28} y={OY + 2 * CELL + 21} textAnchor="middle" fontSize={13} fontFamily={MONO} fill="rgba(15,23,42,0.8)">
+            <text x={x + 28} y={OY + 2 * CELL + 21} textAnchor="middle" fontSize={13} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.8)">
               {s}
             </text>
           </g>
@@ -335,12 +335,12 @@ function Heatmap() {
       <Label x={OX + 16} y={OY + 0.45 * CELL} text="station A steady" />
       {/* Legend */}
       <g>
-        <text x={OX} y={382} fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.6)">less time</text>
+        <text x={OX} y={382} fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.6)">less time</text>
         {[0.12, 0.28, 0.45, 0.62].map((o, i) => (
           <rect key={o} x={OX + 76 + i * 22} y={372} width={20} height={12} fill={SIGNAL} fillOpacity={o} />
         ))}
         <rect x={OX + 76 + 4 * 22} y={372} width={20} height={12} fill={ALERT} fillOpacity={0.85} />
-        <text x={OX + 76 + 5 * 22 + 8} y={382} fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.6)">more time</text>
+        <text x={OX + 76 + 5 * 22 + 8} y={382} fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.6)">more time</text>
       </g>
     </svg>
   );
@@ -363,9 +363,9 @@ function SopRun() {
   const x0 = 26;
   return (
     <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="A six-step procedure verified step by step, with one skipped step flagged and a video clip saved as evidence.">
-      <rect width={640} height={400} fill="#ffffff" />
-      <text x={x0} y={48} fontSize={13} fontFamily={MONO} fontWeight={600} fill="#0f172a">SOP-114 gasket fit</text>
-      <text x={614} y={48} textAnchor="end" fontSize={12} fontFamily={MONO} fill="rgba(15,23,42,0.55)">station B  shift 2</text>
+      <rect width={640} height={400} fill="var(--scene-bg)" />
+      <text x={x0} y={48} fontSize={13} fontFamily={MONO} fontWeight={600} fill="var(--scene-ink)">SOP-114 gasket fit</text>
+      <text x={614} y={48} textAnchor="end" fontSize={12} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.55)">station B  shift 2</text>
       <path d={`M${x0},66 H614`} stroke={FAINT} />
 
       {/* Evidence frames */}
@@ -392,7 +392,7 @@ function SopRun() {
             ) : (
               <path d={`M${x + fw / 2 - 5},192 l3.5,3.5 l6.5,-7.5`} fill="none" stroke={SIGNAL} strokeWidth={2} />
             )}
-            <text x={x + fw / 2} y={226} textAnchor="middle" fontSize={11.5} fontFamily={MONO} fill={skipped ? ALERT : 'rgba(15,23,42,0.85)'}>
+            <text x={x + fw / 2} y={226} textAnchor="middle" fontSize={11.5} fontFamily={MONO} fill={skipped ? ALERT : 'rgb(var(--ink-rgb) / 0.85)'}>
               {s.name}
             </text>
           </g>
@@ -407,8 +407,8 @@ function SopRun() {
       ].map(([k, v, tone], i) => (
         <g key={k}>
           <path d={`M${x0},${262 + i * 40} H614`} stroke={FAINT} />
-          <text x={x0} y={288 + i * 40} fontSize={12.5} fontFamily={MONO} fill="rgba(15,23,42,0.55)">{k}</text>
-          <text x={x0 + 130} y={288 + i * 40} fontSize={12.5} fontFamily={MONO} fill={tone === 'alert' ? ALERT : '#0f172a'}>{v}</text>
+          <text x={x0} y={288 + i * 40} fontSize={12.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.55)">{k}</text>
+          <text x={x0 + 130} y={288 + i * 40} fontSize={12.5} fontFamily={MONO} fill={tone === 'alert' ? ALERT : 'var(--scene-ink)'}>{v}</text>
         </g>
       ))}
       <path d={`M${x0},382 H614`} stroke={FAINT} />
@@ -435,7 +435,7 @@ const CAMS = [
 function Perimeter() {
   return (
     <svg viewBox="0 0 640 400" className="block h-auto w-full" role="img" aria-label="Site plan with camera coverage along the perimeter and an alert at gate 3.">
-      <rect width={640} height={400} fill="#ffffff" />
+      <rect width={640} height={400} fill="var(--scene-bg)" />
       {/* Fence with gates */}
       <path d="M60,62 H250 M300,62 H580 V200 M580,250 V338 H400 M350,338 H60 V62" fill="none" stroke={LINE} strokeWidth={1.5} strokeDasharray="2 6" />
       {/* Camera coverage */}
@@ -450,14 +450,14 @@ function Perimeter() {
         <rect x={430} y={236} width={104} height={70} />
       </g>
       <rect x={430} y={236} width={104} height={70} fill="none" stroke={SIGNAL} strokeWidth={1.5} />
-      <g fontSize={12} fontFamily={MONO} fill="rgba(15,23,42,0.7)">
+      <g fontSize={12} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.7)">
         <text x={124} y={134}>Production hall</text>
         <text x={362} y={134}>Warehouse</text>
         <text x={124} y={274}>Offices</text>
         <text x={442} y={260}>Chemical</text>
         <text x={442} y={276}>store</text>
       </g>
-      <g fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.5)">
+      <g fontSize={11.5} fontFamily={MONO} fill="rgb(var(--ink-rgb) / 0.5)">
         <text x={258} y={52}>gate 1</text>
         <text x={590} y={229}>gate 2</text>
         <text x={356} y={358}>gate 3</text>
@@ -485,7 +485,7 @@ const visuals: Record<VisualId, { osd: string; render: () => React.ReactNode }> 
 export default function ProductVisual({ id, className }: { id: VisualId; className?: string }) {
   const v = visuals[id];
   return (
-    <figure className={cn('overflow-hidden rounded-lg border border-steel bg-white', className)}>
+    <figure className={cn('overflow-hidden rounded-lg border border-steel bg-sheet', className)}>
       <figcaption className="flex items-center gap-2 border-b border-steel px-3.5 py-2.5 text-[0.75rem] font-semibold text-ink">
         <span className="size-1.5 shrink-0 rounded-full bg-signal" aria-hidden />
         <span className="truncate">{v.osd}</span>

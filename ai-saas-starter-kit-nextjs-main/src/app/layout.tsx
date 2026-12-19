@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Archivo, IBM_Plex_Sans, Instrument_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { site } from '@/content/site';
 import './globals.css';
 
@@ -13,6 +13,20 @@ const archivo = Archivo({
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-jakarta',
+  display: 'swap',
+});
+
+// Fonts for the two palette options being compared. Remove the ones not chosen.
+const plex = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-plex',
+  display: 'swap',
+});
+
+const instrument = Instrument_Sans({
+  subsets: ['latin'],
+  variable: '--font-instrument',
   display: 'swap',
 });
 
@@ -68,6 +82,13 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
 
+/**
+ * Sets light/dark and the palette before the first paint, so the page never
+ * flashes the wrong theme. A saved choice wins, then the device's setting.
+ * ?theme= and ?palette= in the address are for comparing the options.
+ */
+const themeInit = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search);var t=q.get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t==='dark'?'dark':'light';var p=q.get('palette')||localStorage.getItem('palette');if(p==='fieldkit'||p==='coldsteel')d.dataset.palette=p;}catch(e){}})();`;
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -89,7 +110,11 @@ const jsonLd = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${jakarta.variable} ${plex.variable} ${instrument.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className="flex min-h-screen flex-col font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}

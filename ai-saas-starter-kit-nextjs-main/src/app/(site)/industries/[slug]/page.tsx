@@ -56,7 +56,7 @@ export default async function IndustryPage({ params }: Props) {
         <ButtonLink href={contact}>Book a demo</ButtonLink>
       </PageIntro>
 
-      <section className="bg-white pb-20 text-ink lg:pb-28">
+      <section className="bg-sheet pb-20 text-ink lg:pb-28">
         <div className="shell grid gap-x-6 lg:grid-cols-12">
           <ScenarioFeed ids={industry.scenarios} className="lg:col-span-10 lg:col-start-3" />
         </div>

@@ -17,7 +17,7 @@ export function PageIntro({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative border-b border-steel bg-white text-ink">
+    <section className="relative border-b border-steel bg-sheet text-ink">
       {crumbs && <JsonLd data={breadcrumbLd(crumbs)} />}
       <div className="shell pt-36 pb-16 lg:pt-48 lg:pb-24">
         {crumbs && (

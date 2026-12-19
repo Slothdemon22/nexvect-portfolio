@@ -8,6 +8,7 @@ import { ArrowRight, ChevronDown, Plus } from '@/components/ui/icons';
 import { navGroups, type NavGroup } from '@/content/nav';
 import { site } from '@/content/site';
 import { cn } from '@/lib/utils';
+import ThemeToggle from './theme-toggle';
 import { Wordmark } from './wordmark';
 
 const isCurrent = (group: NavGroup, pathname: string) =>
@@ -18,7 +19,7 @@ function MenuPanel({ group, onNavigate }: { group: NavGroup; onNavigate: () => v
   return (
     <div
       id={`menu-${group.id}`}
-      className="absolute inset-x-0 top-full border-y border-steel bg-white shadow-[0_24px_48px_-24px_rgba(15,23,42,0.18)]"
+      className="absolute inset-x-0 top-full border-y border-steel bg-sheet shadow-[0_24px_48px_-24px_rgba(15,23,42,0.18)]"
     >
       <div className="shell grid grid-cols-12 gap-x-6 py-10">
         <div className="col-span-4 pr-8">
@@ -137,7 +138,7 @@ export default function Header() {
           if (menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
         }}
         className={cn(
-          'fixed inset-x-0 top-0 z-50 border-b bg-white text-ink transition-[border-color] duration-300',
+          'fixed inset-x-0 top-0 z-50 border-b bg-sheet text-ink transition-[border-color] duration-300',
           solid ? 'border-steel' : 'border-transparent'
         )}
       >
@@ -184,8 +185,10 @@ export default function Header() {
             <ButtonLink href="/contact" className="ml-4 h-10 px-5">
               Book a demo
             </ButtonLink>
+            <ThemeToggle className="ml-3" />
           </nav>
 
+          <ThemeToggle className="ml-auto mr-2 lg:hidden" />
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}

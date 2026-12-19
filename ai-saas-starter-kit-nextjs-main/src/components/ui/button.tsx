@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 
 const variants = {
   /** Primary action. Works on dark and light grounds. */
-  signal: 'bg-signal text-white hover:bg-hull',
-  ink: 'bg-ink text-white hover:bg-signal',
+  signal: 'bg-signal text-on-signal hover:bg-signal-deep',
+  ink: 'bg-ink text-paper hover:bg-signal',
   /** Primary action on the petrol band. */
   light: 'bg-white text-hull hover:bg-signal-soft',
   'outline-light': 'border border-white/30 text-white hover:border-white hover:bg-white/5',

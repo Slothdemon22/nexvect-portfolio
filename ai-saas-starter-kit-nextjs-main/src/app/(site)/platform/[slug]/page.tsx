@@ -64,7 +64,7 @@ export default async function PlatformItemPage({ params }: Props) {
         </div>
       </PageIntro>
 
-      <section className="bg-white pb-20 text-ink lg:pb-28">
+      <section className="bg-sheet pb-20 text-ink lg:pb-28">
         <div className="shell grid gap-x-6 lg:grid-cols-12">
           <ScenarioFeed ids={item.scenarios} className="lg:col-span-10 lg:col-start-3" />
         </div>
