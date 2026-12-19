@@ -868,3 +868,31 @@ html.theme-fade * {
 @media (prefers-reduced-motion: reduce) {
   .dot-flash { animation: none; }
 }
+
+/* FAQ. Answer lines fade and rise 6px, 80ms after the height starts, 40ms apart; on close they fade first (120ms). */
+.faq-line {
+  display: block;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 120ms var(--ease-in), transform 0s linear 120ms;
+}
+.faq-text[data-shown] .faq-line {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-base) var(--ease-out-expo) calc(80ms + var(--i, 0) * var(--stagger-tight)),
+    transform var(--dur-base) var(--ease-out-expo) calc(80ms + var(--i, 0) * var(--stagger-tight));
+}
+.faq-visual { opacity: 0; transition: opacity 120ms var(--ease-in); }
+.faq-visual[data-shown] { opacity: 1; transition: opacity var(--dur-base) var(--ease-out-expo) 200ms; }
+/* Hover on a closed row: the question shifts 4px, a circle grows behind the icon, the divider darkens. */
+.faq-q { transition: transform var(--dur-base) var(--ease-out-expo); }
+.group\/faq:hover .faq-q:not(.is-open) { transform: translateX(4px); }
+.faq-dot { transform: scale(0); transition: transform var(--dur-base) var(--ease-out-expo); }
+.group\/faq:hover .faq-dot:not(.is-open) { transform: scale(1); }
+.faq-divider { transition: transform var(--dur-reveal) var(--ease-out-expo) var(--d, 0s), background-color var(--dur-fast) var(--ease-out-expo); }
+.faq-rail { transform: scaleY(0); transform-origin: top; transition: transform var(--dur-base) var(--ease-out-expo); }
+.faq-rail[data-open] { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .faq-line, .faq-visual, .faq-q, .faq-dot, .faq-rail, .faq-divider { transition: none !important; }
+}
