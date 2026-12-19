@@ -10,7 +10,6 @@ import { ColumnGrid } from '@/components/ui/column-grid';
 import { CheckList } from '@/components/ui/lists';
 import { Section } from '@/components/ui/section';
 import { SectionHeader } from '@/components/ui/section-header';
-import { TextLink } from '@/components/ui/text-link';
 import { platform } from '@/content/platform';
 import { securityPoints, site } from '@/content/site';
 
@@ -55,12 +54,7 @@ export default function PlatformPage() {
         />
       </Section>
 
-      <Deployment>
-        <ColumnGrid items={securityPoints} />
-        <TextLink href="/platform/security" className="mt-2">
-          Security and deployment in detail
-        </TextLink>
-      </Deployment>
+      <Deployment points={securityPoints} link={{ href: '/platform/security', label: 'Security and deployment in detail' }} />
 
       <PilotPath />
     </>

@@ -7,10 +7,8 @@ import PilotPath from '@/components/sections/pilot-path';
 import PlatformDiagram from '@/components/sections/platform-diagram';
 import PlatformPanels from '@/components/sections/platform-panels';
 import ServicesBand from '@/components/sections/services-band';
-import { ColumnGrid } from '@/components/ui/column-grid';
 import { Section } from '@/components/ui/section';
 import { SectionHeader } from '@/components/ui/section-header';
-import { TextLink } from '@/components/ui/text-link';
 import { faqs } from '@/content/faqs';
 import { securityPoints } from '@/content/site';
 import { faqLd, JsonLd } from '@/lib/structured-data';
@@ -32,12 +30,7 @@ export default function Home() {
         <IndustryRows />
       </Section>
 
-      <Deployment>
-        <ColumnGrid items={securityPoints} />
-        <TextLink href="/platform/security" className="mt-2">
-          Security and deployment in detail
-        </TextLink>
-      </Deployment>
+      <Deployment points={securityPoints} link={{ href: '/platform/security', label: 'Security and deployment in detail' }} />
 
       <PilotPath />
       <ServicesBand />
