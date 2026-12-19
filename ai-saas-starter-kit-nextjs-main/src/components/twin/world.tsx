@@ -10,6 +10,8 @@ import {
   FLOOR,
   FRUSTUM,
   GATEWAYS,
+  LAMPS,
+  LAMP_Z,
   OPERATOR_Y,
   PLAN_LINES,
   PART_H,
@@ -318,7 +320,22 @@ function Cctv({ P, at, aim, k }: { P: Projector; at: P3; aim: P2; k: string }) {
 
 /* ───────── Everything, for one moment ───────── */
 
-export function drawWorld(P: Projector, t: number, opts: { motion: boolean }): WorldOut {
+/** A lamp's brightness `s` seconds after it was switched on: a short fluorescent flicker, then steady. */
+function lampLevel(s: number) {
+  if (s >= 0.42) return 1;
+  if (s < 0) return 0;
+  const steps: [number, number][] = [[0.05, 0.75], [0.11, 0.1], [0.19, 1], [0.25, 0.3], [0.33, 0.9], [0.38, 0.45], [0.42, 1]];
+  for (const [end, v] of steps) if (s < end) return v;
+  return 1;
+}
+
+/**
+ * Everything, for one moment.
+ * `night`: the night shift (dark theme). The lamps come on with a flicker
+ * `nightSince` seconds after the switch (Infinity when they were already on),
+ * pools of light fall on the floor, and the sensors read brighter.
+ */
+export function drawWorld(P: Projector, t: number, opts: { motion: boolean; night?: boolean; nightSince?: number }): WorldOut {
   const b = building(P, { t });
   const p = P.p;
   const labels: Label[] = [];
@@ -338,6 +355,23 @@ export function drawWorld(P: Projector, t: number, opts: { motion: boolean }): W
       <polygon points={poly(P, [[cr.x, cr.y], [cr.x + cr.w, cr.y], [cr.x + cr.w, cr.y + cr.d], [cr.x, cr.y + cr.d]])} fill="var(--twin-red-soft)" opacity={warm} />
     </g>
   );
+
+  /* Night shift: pools of lamp light on the floor, under the fixtures. */
+  const night = !!opts.night;
+  const lampLv = LAMPS.map((_, k) => (night ? lampLevel((opts.nightSince ?? Infinity) - k * 0.06) : 0));
+  if (night) {
+    LAMPS.forEach(([lx, ly], k) => {
+      const lv = lampLv[k];
+      if (lv <= 0) return;
+      const ring = (r: number) => Array.from({ length: 18 }, (_, i) => [lx + Math.cos((i / 18) * Math.PI * 2) * r, ly + Math.sin((i / 18) * Math.PI * 2) * r] as P2);
+      floorFx.push(
+        <g key={`pool-${k}`} opacity={lv}>
+          <polygon points={poly(P, ring(3.2))} fill="var(--twin-lamp)" opacity={0.07} />
+          <polygon points={poly(P, ring(1.8))} fill="var(--twin-lamp)" opacity={0.08} />
+        </g>
+      );
+    });
+  }
 
   /* Warm air drifting in through the open door. */
   const open = doorAngle(t) / ((105 * Math.PI) / 180);
@@ -532,6 +566,7 @@ export function drawWorld(P: Projector, t: number, opts: { motion: boolean }): W
             <rect x={-0.17 * UNIT} y={-0.2 * UNIT} width={0.34 * UNIT} height={0.4 * UNIT} rx={1.5} fill={TOP} stroke={INK} strokeWidth={1} {...hair} />
             <circle r={1.9} fill={green > 0.01 ? OK : tone} />
           </g>
+          {night && <circle cx={x} cy={y} r={0.34 * UNIT} fill={tone} opacity={0.22 * lampLv[0]} />}
           {pulse >= 0 && <circle cx={x} cy={y} r={(0.2 + pulse * 0.6) * UNIT} fill="none" stroke={tone} strokeWidth={1} {...hair} opacity={1 - pulse} />}
           {green > 0.01 && reached && <circle cx={x} cy={y} r={0.45 * UNIT} fill="none" stroke={OK} strokeWidth={1.1} {...hair} opacity={green} />}
         </g>
@@ -622,6 +657,21 @@ export function drawWorld(P: Projector, t: number, opts: { motion: boolean }): W
   }
 
   items.sort((a, b2) => a.d - b2.d);
+  /* The lamp fixtures themselves, drawn last so they hang over everything. */
+  if (night) {
+    LAMPS.forEach(([lx, ly], k) => {
+      const lv = lampLv[k];
+      const [ax, ay] = p(lx - 0.7, ly, LAMP_Z);
+      const [bx, by] = p(lx + 0.7, ly, LAMP_Z);
+      fx.push(
+        <g key={`lamp-${k}`}>
+          <line x1={ax} y1={ay} x2={bx} y2={by} stroke={INK} strokeWidth={2.2} strokeLinecap="round" opacity={0.5} />
+          <line x1={ax} y1={ay + 1.5} x2={bx} y2={by + 1.5} stroke="var(--twin-lamp)" strokeWidth={1.6} strokeLinecap="round" opacity={0.25 + 0.75 * lv} />
+        </g>
+      );
+    });
+  }
+
   const desat = camMode;
   void PART_H;
 

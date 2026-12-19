@@ -202,7 +202,7 @@
   --scene-ink: #e2ebe7;
 }
 
-/* The theme sweep: the new theme is revealed by a diagonal edge gliding from the top-right corner to the bottom-left. */
+/* The theme reveal: the old page holds still and the new one is clipped to a circle growing from the toggle (theme-toggle.tsx). No crossfade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -216,7 +216,7 @@
 /* Browsers without view transitions get a short crossfade of colours instead. */
 html.theme-fade,
 html.theme-fade * {
-  transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease, fill 0.45s ease, stroke 0.45s ease !important;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease, stroke 200ms ease !important;
 }
 
 @layer base {
@@ -549,9 +549,11 @@ html.theme-fade * {
 }
 :root {
   --twin-sleep: #c3ccd6;
+  --twin-lamp: #fff6dc;
 }
 [data-theme='dark'] {
   --twin-sleep: #3b4552;
+  --twin-lamp: #d9e7f2;
 }
 
 /* ───────── Readings strip ───────── */
@@ -828,4 +830,41 @@ html.theme-fade * {
 .arrow-launch { animation: arrow-launch 560ms var(--ease-out-expo) both; }
 @media (prefers-reduced-motion: reduce) {
   .arrow-launch { animation: none; }
+}
+
+/* Theme toggle. The ring that rides the reveal circle's edge is its own view-transition layer. */
+.theme-ring {
+  position: fixed;
+  z-index: 100;
+  border: 1px solid var(--twin-blue);
+  border-radius: 50%;
+  pointer-events: none;
+  view-transition-name: theme-ring;
+}
+::view-transition-group(theme-ring) { animation: none; z-index: 3; }
+::view-transition-new(theme-ring) { animation: none; }
+::view-transition-old(theme-ring) { display: none; }
+
+/* Sun (light) to moon (dark): rays retract 25 ms apart, the disc grows, the bite slides in. About 400 ms. */
+.tt-disc { transform-box: fill-box; transform-origin: center; transform: scale(0.5); transition: transform 380ms var(--ease-out-expo) 60ms; }
+.tt-bite { transform: translate(9px, -9px); transition: transform 300ms var(--ease-out-expo) 100ms; }
+.tt-ray { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 150ms var(--ease-out-expo) calc(150ms + var(--i) * 25ms); }
+.theme-toggle[data-dark] .tt-disc { transform: scale(1); transition-delay: 0ms; }
+.theme-toggle[data-dark] .tt-bite { transform: none; }
+.theme-toggle[data-dark] .tt-ray { stroke-dashoffset: 1; transition-delay: calc(var(--i) * 25ms); }
+.theme-toggle[aria-disabled] { cursor: progress; }
+.icon-fade { animation: fade-in-soft 150ms ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-disc, .tt-bite, .tt-ray { transition: none; }
+}
+
+/* Readings strip: each dot flashes once as the reveal circle passes it. */
+@keyframes dot-flash {
+  0% { transform: scale(1); }
+  30% { transform: scale(2); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.dot-flash { animation: dot-flash 520ms var(--ease-out-expo) var(--flash-delay, 0s) both; }
+@media (prefers-reduced-motion: reduce) {
+  .dot-flash { animation: none; }
 }

@@ -98,6 +98,17 @@ export const ROOMS = {
 };
 
 export const DOOR = { hinge: [14, 10] as P2, len: 2, h: 1.4 };
+
+/** Ceiling lamps, lit on the night shift (dark theme). Plan position; they hang at LAMP_Z. */
+export const LAMPS: P2[] = [
+  [5, 5],
+  [15, 5],
+  [30, 5],
+  [7, 17.5],
+  [19, 18],
+  [31, 19],
+];
+export const LAMP_Z = 3.1;
 export const DOCK_DOORS = [24, 29, 34];
 
 export type Gateway = { id: string; at: P3; i: number };

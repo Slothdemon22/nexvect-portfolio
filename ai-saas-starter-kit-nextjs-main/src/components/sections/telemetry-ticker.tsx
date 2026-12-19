@@ -11,6 +11,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { GATEWAYS, primeExcursion, sensorDef, useReading, useSimulation } from '@/lib/sim';
 import { loadTiming } from '@/lib/motion';
+import { onTheme, reachTime } from '@/lib/theme';
 import { RollingNumber } from '@/components/motion/rolling-number';
 import { Sparkline } from '@/components/motion/sparkline';
 
@@ -31,7 +32,7 @@ const SensorChip = memo(function SensorChip({ id, still, onHover }: { id: string
       onPointerLeave={() => onHover(null)}
     >
       <span className="relative flex size-2">
-        <span className="size-2 rounded-full" style={{ background: tone }} />
+        <span className="ticker-dot size-2 rounded-full" style={{ background: tone }} />
         {!still && <span key={r.n} className={cn('absolute inset-0 rounded-full', r.alert ? 'pulse-fast' : 'pulse-once')} style={{ borderColor: tone }} />}
       </span>
       <span className="font-semibold text-ink">{id}</span>
@@ -64,7 +65,7 @@ const GatewayChip = memo(function GatewayChip({ id, still, onHover }: { id: stri
       onPointerLeave={() => onHover(null)}
     >
       <span className="relative flex size-2">
-        <span className="size-2 rounded-full bg-[var(--twin-blue)]" />
+        <span className="ticker-dot size-2 rounded-full bg-[var(--twin-blue)]" />
         {!still && <span key={r.n} className="pulse-once absolute inset-0 rounded-full" style={{ borderColor: 'var(--twin-blue)' }} />}
       </span>
       <span className="font-semibold text-ink">{id}</span>
@@ -126,6 +127,24 @@ export default function TelemetryTicker() {
       window.clearTimeout(t);
     };
   }, []);
+
+  // Theme switch: each dot flashes once, as the reveal circle passes over it.
+  useEffect(
+    () =>
+      onTheme((e) => {
+        if (!e.animated || !e.origin || !e.radius || !e.duration || !rootRef.current) return;
+        rootRef.current.querySelectorAll<HTMLElement>('.ticker-dot').forEach((dot) => {
+          const r = dot.getBoundingClientRect();
+          if (r.right < 0 || r.left > window.innerWidth) return;
+          const d = Math.hypot(r.left + r.width / 2 - e.origin!.x, r.top + r.height / 2 - e.origin!.y);
+          dot.style.setProperty('--flash-delay', `${reachTime(d, e.radius!, e.duration!).toFixed(3)}s`);
+          dot.classList.remove('dot-flash');
+          void dot.offsetWidth;
+          dot.classList.add('dot-flash');
+        });
+      }),
+    []
+  );
 
   // The simulation runs only while the strip is on screen and the tab is visible.
   const live = inView && visible && entered;

@@ -14,6 +14,7 @@ import { makeProjector, makeView } from './iso';
 import { camEase, clamp, seg } from './math';
 import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, e03Temp, E03_LIMIT, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
 import { drive, release } from '@/lib/sim';
+import { reachTime, useTheme } from '@/lib/theme';
 import { drawWorld } from './world';
 import { Overlay } from './overlay';
 
@@ -50,6 +51,26 @@ export default function TwinHero({ className }: { className?: string }) {
   const flight = useRef<{ from: CamPose; start: number } | null>(null);
   const lastCam = useRef<CamPose | null>(null);
   const pointer = useRef({ tx: 0, ty: 0, x: 0, y: 0 });
+
+  // Night shift: in the dark theme the lamps are on. A switch made with the toggle turns them on with a
+  // flicker and shows a "Night shift" chip for about 2 s; switching back flashes "Day shift" once.
+  // The film itself never restarts.
+  const { theme, event: themeEvent } = useTheme();
+  const [shiftChip, setShiftChip] = useState<'night' | 'day' | null>(null);
+  // When the reveal circle reaches the middle of the film: the lamps start then.
+  const lampDelay = useRef(0);
+  useEffect(() => {
+    if (!themeEvent?.animated || reduced) return;
+    const el = frameRef.current;
+    if (el && themeEvent.origin && themeEvent.radius && themeEvent.duration) {
+      const r = el.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - themeEvent.origin.x, r.top + r.height / 2 - themeEvent.origin.y);
+      lampDelay.current = reachTime(d, themeEvent.radius, themeEvent.duration);
+    } else lampDelay.current = 0;
+    setShiftChip(themeEvent.theme === 'dark' ? 'night' : 'day');
+    const tm = window.setTimeout(() => setShiftChip(null), themeEvent.theme === 'dark' ? 2000 : 1200);
+    return () => window.clearTimeout(tm);
+  }, [themeEvent, reduced]);
 
   // Reduced motion: a still, fully labelled frame per chapter; nothing plays.
   useEffect(() => {
@@ -156,7 +177,9 @@ export default function TwinHero({ className }: { className?: string }) {
   const P = makeProjector(cam.pitch);
   // On phones the cards sit along the bottom, so the action is framed in the upper part.
   const view = makeView(P, cam, W, H, scale, compact ? H * (0.5 - 0.12 * clamp((cam.zoom - 0.92) / 0.5)) + 14 : H / 2 + 14);
-  const world = drawWorld(P, t, { motion: !reduced });
+  const night = theme === 'dark' && !reduced;
+  const nightSince = themeEvent?.animated && themeEvent.theme === 'dark' && typeof performance !== 'undefined' ? (performance.now() - themeEvent.at) / 1000 - lampDelay.current : Infinity;
+  const world = drawWorld(P, t, { motion: !reduced, night, nightSince });
   const par = pointer.current;
   const shift = (amt: number) => `translate(${(par.x * amt).toFixed(2)} ${(par.y * amt * 0.7).toFixed(2)})`;
 
@@ -241,6 +264,21 @@ export default function TwinHero({ className }: { className?: string }) {
             </AnimatePresence>
             <span className="rounded-full bg-ok-soft px-2 py-0.5 font-semibold text-ok">Live</span>
             <span className="tabular-nums">{clock ?? '--:--:--'}</span>
+            <AnimatePresence>
+              {shiftChip && (
+                <motion.span
+                  key={shiftChip}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={shiftChip === 'day' ? { opacity: [0, 1, 1, 0], y: 0 } : { opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={shiftChip === 'day' ? { duration: 1.2, times: [0, 0.15, 0.7, 1] } : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center gap-1.5 rounded-full border border-steel px-2 py-0.5 font-mono text-[0.6875rem] text-ink"
+                >
+                  <span aria-hidden className={cn('size-1.5 rounded-full', shiftChip === 'night' ? 'bg-[var(--twin-lamp)] ring-1 ring-ink/30' : 'bg-[var(--twin-blue)]')} />
+                  {shiftChip === 'night' ? 'night shift' : 'day shift'}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
 
           {!reduced && (
