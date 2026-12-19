@@ -1,18 +1,19 @@
-import OmniDemo from '@/components/omni/omni-demo';
+import ScenarioFeed from '@/components/feed/scenario-feed';
 import { ButtonLink } from '@/components/ui/button';
+import TelemetryTicker from './telemetry-ticker';
 
 /**
- * Light, flat opening: the headline beside the real product. No glow, grid,
- * tilt, ticker or pinging badge. The only motion is the dashboard's own story.
+ * The original hero, kept with its live scenes and tabs, on a light ground.
+ * No glow, grid, tilt or pinging badge; the scenes themselves carry the motion.
  */
 export default function Hero() {
   return (
-    <section className="bg-white text-ink">
-      <div className="shell grid items-start gap-x-10 gap-y-14 pt-32 pb-20 lg:min-h-[min(56rem,100svh)] lg:grid-cols-12 lg:pt-36 lg:pb-24">
-        <div className="min-w-0 lg:col-span-5 lg:pt-20">
+    <section className="relative overflow-x-clip bg-white text-ink">
+      <div className="shell grid items-center gap-x-6 gap-y-14 pt-32 pb-16 lg:min-h-[min(54rem,100svh)] lg:grid-cols-12 lg:pt-36 lg:pb-20">
+        <div className="relative z-10 min-w-0 lg:col-span-5">
           <p className="mb-6 text-sm font-semibold text-signal">Omni Field by NexVect</p>
 
-          <h1 className="display text-[clamp(2.25rem,8vw,3.25rem)] lg:text-[clamp(2.5rem,4vw,3.5rem)]">
+          <h1 className="display text-[clamp(2.25rem,8vw,3.25rem)] lg:text-[clamp(2.4rem,3.8vw,3.4rem)]">
             Every degree, every room, every minute. On one screen.
           </h1>
 
@@ -28,8 +29,16 @@ export default function Hero() {
           </div>
         </div>
 
-        <OmniDemo className="min-w-0 lg:col-span-7" />
+        {/* Five views in the hero; flow analysis lives on the Workforce Monitoring page. */}
+        <ScenarioFeed
+          ids={['climate', 'tags', 'ppe', 'sop', 'zones']}
+          autoplay
+          stage
+          className="lg:col-span-7 lg:pl-6"
+        />
       </div>
+
+      <TelemetryTicker />
     </section>
   );
 }

@@ -56,7 +56,7 @@ export default async function IndustryPage({ params }: Props) {
         <ButtonLink href={contact}>Book a demo</ButtonLink>
       </PageIntro>
 
-      <section className="bg-hull pb-20 text-white lg:pb-28">
+      <section className="bg-white pb-20 text-ink lg:pb-28">
         <div className="shell grid gap-x-6 lg:grid-cols-12">
           <ScenarioFeed ids={industry.scenarios} className="lg:col-span-10 lg:col-start-3" />
         </div>
@@ -85,21 +85,19 @@ export default async function IndustryPage({ params }: Props) {
         </ul>
       </Section>
 
-      <Section id="deploy" name="What you would deploy" tone="dark">
+      <Section id="deploy" name="What you would deploy">
         <SectionHeader
-          onDark
           title="The core platform, plus the modules that fit."
           lead="A typical setup for this kind of site. The pilot decides what you actually need."
         />
         <ColumnGrid
-          onDark
           columns={deployed.length >= 4 ? 4 : 3}
           items={deployed.map((p) => ({
             meta: p.tier === 'core' ? 'Core' : 'Module',
             title: p.name,
             body: p.line,
             extra: (
-              <TextLink href={`/platform/${p.slug}`} onDark>
+              <TextLink href={`/platform/${p.slug}`}>
                 Explore
               </TextLink>
             ),

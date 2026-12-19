@@ -280,6 +280,19 @@
   }
 }
 
+/* Restrained motion: no boot scan, no pulsing rings, no blinking or floating cards. */
+.feed-cover,
+.feed-scanline,
+.pulse-ring {
+  display: none;
+}
+
+.blink,
+.float-slow,
+.float-slower {
+  animation: none !important;
+}
+
 /* The drawing grid is gone: it was part of the dark, glowing look. Kept as a no-op so old markup still builds. */
 .grid-lines > * {
   position: relative;

@@ -60,11 +60,11 @@ export default async function PlatformItemPage({ params }: Props) {
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <ButtonLink href={`/contact?interest=${item.interest}`}>Book a demo</ButtonLink>
-          <p className="text-sm text-white/60">{isCore ? 'Core platform' : 'Module, runs alongside the core platform'}</p>
+          <p className="text-sm text-mute">{isCore ? 'Core platform' : 'Module, runs alongside the core platform'}</p>
         </div>
       </PageIntro>
 
-      <section className="bg-hull pb-20 text-white lg:pb-28">
+      <section className="bg-white pb-20 text-ink lg:pb-28">
         <div className="shell grid gap-x-6 lg:grid-cols-12">
           <ScenarioFeed ids={item.scenarios} className="lg:col-span-10 lg:col-start-3" />
         </div>
@@ -81,9 +81,9 @@ export default async function PlatformItemPage({ params }: Props) {
       </Section>
 
       {item.kinds && (
-        <Section id="parts" name={item.kinds.name} tone="dark">
-          <SectionHeader onDark title={item.kinds.title} />
-          <ColumnGrid onDark items={item.kinds.items} />
+        <Section id="parts" name={item.kinds.name}>
+          <SectionHeader title={item.kinds.title} />
+          <ColumnGrid items={item.kinds.items} />
         </Section>
       )}
 

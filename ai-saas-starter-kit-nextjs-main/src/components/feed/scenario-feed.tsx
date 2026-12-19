@@ -103,7 +103,7 @@ export default function ScenarioFeed({
 
   const frame = (
         <div
-          className="relative overflow-hidden rounded-[4px] border border-white/15 bg-hull"
+          className="relative overflow-hidden rounded-lg border border-steel bg-white"
           // The scene is zoomed on small screens; --pan slides it to where the action is.
           style={{ '--pan': `${active.pan}%` } as CSSProperties}
         >
@@ -112,15 +112,13 @@ export default function ScenarioFeed({
           ) : (
             <FloorScene scenario={active.id} boot={booting} className={SCENE_CLASS} />
           )}
-          <div className="osd pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-hull/80 to-transparent px-3.5 pt-3.5 pb-6 text-white/80">
-            <span className="whitespace-pre">{active.cam}</span>
-            <span className="flex items-center gap-2">
-              <span className="blink size-1.5 rounded-full bg-signal" aria-hidden />
-              <span>LIVE</span>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 border-b border-steel bg-white/90 px-3.5 py-2 text-[0.75rem] text-mute">
+            <span className="truncate font-semibold text-ink">{active.cam}</span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full bg-ok-soft px-2 py-0.5 font-semibold text-ok">Live</span>
               <span className="tabular-nums">{clock ?? '--:--:--'}</span>
             </span>
           </div>
-          <p className="osd pointer-events-none absolute bottom-3 left-3.5 text-white/45">simulated feed</p>
           {autoplay && list.length > 1 && !reduced && (
             <button
               type="button"
@@ -129,7 +127,7 @@ export default function ScenarioFeed({
                 setAuto((v) => !v);
               }}
               aria-label={auto ? 'Pause the rotating scenarios' : 'Play the rotating scenarios'}
-              className="osd absolute right-2.5 bottom-2 flex items-center gap-1.5 border border-white/25 bg-hull/70 px-2.5 py-2 text-white/80 transition-colors hover:border-white hover:text-white"
+              className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-md border border-steel bg-white px-2.5 py-1.5 text-[0.75rem] text-mute transition-colors hover:border-ink/40 hover:text-ink"
             >
               {auto ? <Pause /> : <Play />}
               {auto ? 'pause' : 'play'}
@@ -173,7 +171,7 @@ export default function ScenarioFeed({
                 onClick={() => choose(i)}
                 className={cn(
                   'relative shrink-0 border-t py-4 pr-6 text-left text-[0.9375rem] font-medium whitespace-nowrap transition-colors md:pr-2',
-                  selected ? 'border-white/40 text-white' : 'border-white/15 text-white/55 hover:text-white'
+                  selected ? 'border-ink/30 text-ink' : 'border-steel text-mute hover:text-ink'
                 )}
               >
                 {s.label}
@@ -198,11 +196,11 @@ export default function ScenarioFeed({
         aria-live={auto ? 'off' : 'polite'}
         className={cn('grid gap-x-6 gap-y-2 text-[0.9375rem] sm:grid-cols-2', list.length > 1 ? 'pt-2' : 'pt-5')}
       >
-        <p className="text-white/65">{active.caption}</p>
-        <p className="flex gap-2.5 text-white">
+        <p className="text-mute">{active.caption}</p>
+        <p className="flex gap-2.5 text-ink">
           <span
             aria-hidden
-            className={cn('mt-[0.55em] size-2 shrink-0', active.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')}
+            className={cn('mt-[0.55em] size-2 shrink-0 rounded-full', active.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')}
           />
           {active.outcome.text}
         </p>

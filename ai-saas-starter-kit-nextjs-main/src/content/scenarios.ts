@@ -21,7 +21,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'climate',
     label: 'Temperature',
-    cam: 'SENSOR VIEW  COLD STORE',
+    cam: 'Sensor view · cold store',
     caption:
       'A temperature sensor watches the cold room. An environmental sensor rides the pallet, reporting temperature, signal strength and location.',
     outcome: { tone: 'alert', text: 'The door is left open. The room crosses its limit and the alert goes out.' },
@@ -32,7 +32,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'tags',
     label: 'Live tracking',
-    cam: 'TAG OVERLAY  LINE 2',
+    cam: 'Tag overlay · line 2',
     caption: 'Tags on people, assets and equipment report to gateways. Position and readings arrive as live telemetry.',
     outcome: { tone: 'alert', text: 'Environmental sensor E-03 reads high at the machine. Maintenance is told.' },
     toast: { title: 'E-03 reads 38.2°C', detail: 'Maintenance notified' },
@@ -41,7 +41,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'ppe',
     label: 'PPE & safety',
-    cam: 'CAM 04  LINE 2',
+    cam: 'Camera 04 · line 2',
     caption: 'Every person in view is checked for a helmet and vest, on every frame.',
     outcome: { tone: 'alert', text: 'One helmet missing. The shift supervisor is told straight away.' },
     toast: { title: 'Helmet missing, line 2', detail: 'Supervisor notified' },
@@ -50,7 +50,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'sop',
     label: 'SOP compliance',
-    cam: 'CAM 04  STATION B',
+    cam: 'Camera 04 · station B',
     caption: 'Each step of the procedure is verified as the operator performs it.',
     outcome: { tone: 'alert', text: 'Step 5 was skipped. The deviation is logged with a video clip.' },
     toast: { title: 'Step 5 skipped, station B', detail: 'Clip saved as evidence' },
@@ -59,7 +59,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'zones',
     label: 'Restricted zones',
-    cam: 'CAM 04  ROBOT CELL',
+    cam: 'Camera 04 · robot cell',
     caption: 'Hazardous and restricted areas are drawn once, then watched around the clock.',
     outcome: { tone: 'alert', text: 'Someone crossed into zone B. Security has the frame.' },
     toast: { title: 'Entry to zone B', detail: 'Security notified' },
@@ -68,7 +68,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'flow',
     label: 'Flow & idle time',
-    cam: 'CAM 04  LINE 2',
+    cam: 'Camera 04 · line 2',
     caption: 'Station activity becomes a live picture of where the line is flowing and where it waits.',
     outcome: { tone: 'alert', text: 'Station B is waiting on parts. A queue is building upstream.' },
     toast: { title: 'Queue building, station B', detail: 'Waiting on parts for 4 min' },

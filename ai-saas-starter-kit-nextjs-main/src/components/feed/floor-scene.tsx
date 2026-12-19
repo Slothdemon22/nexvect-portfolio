@@ -7,13 +7,13 @@ import type { ScenarioId } from '@/content/scenarios';
  * decides which scenario is active.
  */
 
-const SIGNAL = '#19b6d9';
-const ALERT = '#f5a524';
-const HULL = '#081126';
-const BODY = '#0b1731';
-const LINE = 'rgba(255,255,255,0.5)';
-const FAINT = 'rgba(255,255,255,0.16)';
-const GHOST = 'rgba(255,255,255,0.07)';
+const SIGNAL = '#0369a1';
+const ALERT = '#b42318';
+const HULL = '#ffffff';
+const BODY = '#f1f5f9';
+const LINE = 'rgba(15,23,42,0.5)';
+const FAINT = 'rgba(15,23,42,0.16)';
+const GHOST = 'rgba(15,23,42,0.07)';
 const MONO = 'var(--font-jetbrains), ui-monospace, monospace';
 
 const CHAR = 7.5; // advance width of the mono face at 12.5px
@@ -138,7 +138,7 @@ function Worker({
     ? 'M-13,-80 L13,-80 L24,0 L13,0 L2,-54 L-11,0 L-22,0 Z'
     : 'M-13,-80 L13,-80 L14,0 L4,0 L0,-56 L-4,0 L-14,0 Z';
   return (
-    <g stroke="rgba(255,255,255,0.82)" strokeWidth={1.75} strokeLinejoin="round" fill={BODY}>
+    <g stroke="rgba(15,23,42,0.82)" strokeWidth={1.75} strokeLinejoin="round" fill={BODY}>
       <path d={legs} />
       <path d="M-17,-128 L-26,-96 L-21,-72 M17,-128 L26,-96 L21,-72" fill="none" strokeLinecap="round" />
       <path d="M-13,-134 H13 Q18,-134 17.5,-128 L14,-80 H-14 L-17.5,-128 Q-18,-134 -13,-134 Z" />
@@ -146,7 +146,7 @@ function Worker({
         <path
           d="M-12,-134 L0,-108 L12,-134 M-15,-96 H15"
           fill="none"
-          stroke="rgba(255,255,255,0.82)"
+          stroke="rgba(15,23,42,0.82)"
           strokeWidth={3}
         />
       )}
@@ -154,7 +154,7 @@ function Worker({
       {helmet && (
         <path
           d="M-13.5,-149 A13.5,13.5 0 0 1 13.5,-149 H17 V-146 H-17 V-149 Z"
-          fill="rgba(255,255,255,0.9)"
+          fill="rgba(15,23,42,0.9)"
           stroke="none"
         />
       )}
@@ -246,8 +246,8 @@ export default function FloorScene({
 
       <g>
         {/* ── Room ── */}
-        <rect width={800} height={480} fill="#0a1530" />
-        <rect y={300} width={800} height={180} fill="#0c1a3a" />
+        <rect width={800} height={480} fill="#ffffff" />
+        <rect y={300} width={800} height={180} fill="#eef2f6" />
         {FLOOR_RAYS.map((xb) => (
           <line key={xb} x1={400 + (xb - 400) * 0.56} y1={300} x2={xb} y2={480} stroke={GHOST} />
         ))}
@@ -262,7 +262,7 @@ export default function FloorScene({
           {[200, 400, 620].map((x) => (
             <g key={x}>
               <path d={`M${x},42 V72 M${x - 16},84 L${x - 8},72 H${x + 8} L${x + 16},84 Z`} />
-              <path d={`M${x - 16},84 L${x - 70},300 H${x + 70} L${x + 16},84`} stroke="none" fill="rgba(255,255,255,0.025)" />
+              <path d={`M${x - 16},84 L${x - 70},300 H${x + 70} L${x + 16},84`} stroke="none" fill="rgba(15,23,42,0.025)" />
             </g>
           ))}
         </g>
@@ -307,9 +307,9 @@ export default function FloorScene({
         {/* Machine */}
         <g stroke={LINE} strokeWidth={1.25} fill={BODY}>
           <rect x={470} y={150} width={130} height={150} />
-          <rect x={488} y={174} width={74} height={52} fill="#0d1f45" />
+          <rect x={488} y={174} width={74} height={52} fill="#e2e8f0" />
           <path d="M488,244 H582 M488,256 H582 M488,268 H540" fill="none" stroke={FAINT} />
-          <rect x={470} y={238} width={14} height={36} fill="#0a1530" />
+          <rect x={470} y={238} width={14} height={36} fill="#ffffff" />
           <path d="M586,150 V128" fill="none" />
           <rect x={581} y={116} width={10} height={12} fill={SIGNAL} stroke="none" className="blink" />
           <rect x={581} y={128} width={10} height={8} fill="none" />
@@ -321,14 +321,14 @@ export default function FloorScene({
         </g>
         <g stroke={LINE} strokeWidth={1.25} fill={BODY}>
           <rect x={688} y={286} width={44} height={49} />
-          <path d="M710,286 L698,214 L752,176 L772,206" fill="none" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" stroke="rgba(255,255,255,0.3)" />
+          <path d="M710,286 L698,214 L752,176 L772,206" fill="none" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" stroke="rgba(15,23,42,0.3)" />
           <circle cx={710} cy={286} r={7} />
           <circle cx={698} cy={214} r={6} />
           <circle cx={752} cy={176} r={5} />
           <path d="M766,202 L776,218 M778,198 L788,214" fill="none" strokeLinecap="round" />
         </g>
-        <polygon points={ZONE} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={2} strokeDasharray="10 7" />
-        <text x={700} y={458} textAnchor="middle" fontSize={15} fontFamily={MONO} fill="rgba(255,255,255,0.22)" letterSpacing={2}>
+        <polygon points={ZONE} fill="none" stroke="rgba(15,23,42,0.28)" strokeWidth={2} strokeDasharray="10 7" />
+        <text x={700} y={458} textAnchor="middle" fontSize={15} fontFamily={MONO} fill="rgba(15,23,42,0.22)" letterSpacing={2}>
           ZONE B
         </text>
       </g>
@@ -347,9 +347,9 @@ export default function FloorScene({
           {GATEWAYS.map((x, i) => (
             <g key={x} className="det-pop" style={delay(t0 + 0.1 + i * 0.1)}>
               <path d={`M${x - 16},66 a22,22 0 0 0 32,0 M${x - 24},72 a32,32 0 0 0 48,0`} fill="none" stroke={SIGNAL} strokeOpacity={0.6} />
-              <rect x={x - 10} y={44} width={20} height={12} fill={HULL} stroke="#fff" strokeWidth={1.5} />
-              <path d={`M${x},44 v-8`} stroke="#fff" strokeWidth={1.5} />
-              <text x={x + 16} y={54} fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.75)">
+              <rect x={x - 10} y={44} width={20} height={12} fill={HULL} stroke="#0f172a" strokeWidth={1.5} />
+              <path d={`M${x},44 v-8`} stroke="#0f172a" strokeWidth={1.5} />
+              <text x={x + 16} y={54} fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.75)">
                 {`GW-${i + 1}`}
               </text>
             </g>
@@ -453,7 +453,7 @@ export default function FloorScene({
             style={delay(t0 + 0.5)}
           />
           <g className="det-pop" style={delay(t0 + 0.55)}>
-            <rect x={520} y={56} width={228} height={206} fill={HULL} fillOpacity={0.94} stroke="rgba(255,255,255,0.22)" />
+            <rect x={520} y={56} width={228} height={206} fill={HULL} fillOpacity={0.94} stroke="rgba(15,23,42,0.22)" />
             <rect x={520} y={56} width={228} height={30} fill={SIGNAL} />
             <text x={532} y={75.5} fontSize={FONT} fontFamily={MONO} fontWeight={600} fill={HULL}>
               SOP-114 gasket fit
@@ -461,7 +461,7 @@ export default function FloorScene({
           </g>
           {SOP_STEPS.map((step, i) => {
             const y = 96 + i * 27;
-            const color = step.state === 'ok' ? SIGNAL : step.state === 'skipped' ? ALERT : 'rgba(255,255,255,0.4)';
+            const color = step.state === 'ok' ? SIGNAL : step.state === 'skipped' ? ALERT : 'rgba(15,23,42,0.4)';
             return (
               <g key={step.text} className="det-pop" style={delay(t0 + 0.9 + i * 0.32)}>
                 {step.state === 'skipped' && <rect x={521} y={y - 5} width={226} height={26} fill={ALERT} fillOpacity={0.14} />}
@@ -472,7 +472,7 @@ export default function FloorScene({
                   <path d={`M${540},${y + 1} v9 M${540},${y + 14} v1`} fill="none" stroke={color} strokeWidth={2.5} />
                 )}
                 {step.state === 'next' && <circle cx={540} cy={y + 8} r={4.5} fill="none" stroke={color} strokeWidth={1.5} />}
-                <text x={556} y={y + 12.5} fontSize={FONT} fontFamily={MONO} fill={step.state === 'next' ? color : '#fff'}>
+                <text x={556} y={y + 12.5} fontSize={FONT} fontFamily={MONO} fill={step.state === 'next' ? color : '#0f172a'}>
                   {`${i + 1} ${step.text}`}
                 </text>
                 <text x={738} y={y + 12.5} textAnchor="end" fontSize={FONT} fontFamily={MONO} fill={color}>

@@ -26,13 +26,13 @@ import {
  * Every moving part is drawn from src/lib/climate-sim.ts at the current time.
  */
 
-const SIGNAL = '#19b6d9';
-const ALERT = '#f5a524';
-const HULL = '#081126';
-const BODY = '#0b1731';
-const LINE = 'rgba(255,255,255,0.5)';
-const FAINT = 'rgba(255,255,255,0.16)';
-const GHOST = 'rgba(255,255,255,0.07)';
+const SIGNAL = '#0369a1';
+const ALERT = '#b42318';
+const HULL = '#ffffff';
+const BODY = '#f1f5f9';
+const LINE = 'rgba(15,23,42,0.5)';
+const FAINT = 'rgba(15,23,42,0.16)';
+const GHOST = 'rgba(15,23,42,0.07)';
 const MONO = 'var(--font-jetbrains), ui-monospace, monospace';
 
 const CHAR = 7.5;
@@ -84,8 +84,8 @@ function Gateway({ x, name }: { x: number; name: string }) {
   return (
     <g>
       <path d={`M${x - 14},92 a20,20 0 0 0 28,0 M${x - 22},98 a30,30 0 0 0 44,0`} fill="none" stroke={SIGNAL} strokeOpacity={0.5} />
-      <rect x={x - 10} y={72} width={20} height={12} fill={HULL} stroke="#fff" strokeWidth={1.5} />
-      <text x={x + 15} y={82} fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.7)">
+      <rect x={x - 10} y={72} width={20} height={12} fill={HULL} stroke="#0f172a" strokeWidth={1.5} />
+      <text x={x + 15} y={82} fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.7)">
         {name}
       </text>
     </g>
@@ -166,7 +166,7 @@ const Building = memo(function Building() {
       </g>
 
       {/* Room names, under the floor line */}
-      <g fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.45)" textAnchor="middle">
+      <g fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.45)" textAnchor="middle">
         <text x={132} y={302}>dry store</text>
         <text x={392} y={302}>cold room</text>
         <text x={640} y={302}>dock</text>
@@ -220,10 +220,10 @@ function Trace({ now }: { now: number }) {
       <path d="M0,310 H800" stroke={FAINT} />
 
       {/* Legend */}
-      <g fontSize={11.5} fontFamily={MONO} fill="rgba(255,255,255,0.75)">
+      <g fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.75)">
         <path d="M60,322 H82" stroke={SIGNAL} strokeWidth={2} />
         <text x={90} y={326}>T-01 cold room</text>
-        <path d="M224,322 H246" stroke="rgba(255,255,255,0.6)" strokeWidth={1.5} strokeDasharray="4 4" />
+        <path d="M224,322 H246" stroke="rgba(15,23,42,0.6)" strokeWidth={1.5} strokeDasharray="4 4" />
         <text x={254} y={326}>E-02 on pallet</text>
         <path d="M388,322 H410" stroke={ALERT} strokeWidth={1.5} strokeDasharray="6 4" />
         <text x={418} y={326}>limit {fmt(LIMIT)}</text>
@@ -235,29 +235,29 @@ function Trace({ now }: { now: number }) {
       {[0, 4, 8, 12, 16].map((v) => (
         <g key={v}>
           <path d={`M${PLOT.x0},${py(v)} H${PLOT.x1}`} stroke={v === 0 ? FAINT : GHOST} />
-          <text x={PLOT.x0 - 8} y={py(v) + 4} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(255,255,255,0.45)">
+          <text x={PLOT.x0 - 8} y={py(v) + 4} textAnchor="end" fontSize={11} fontFamily={MONO} fill="rgba(15,23,42,0.45)">
             {v}°
           </text>
         </g>
       ))}
       <path d={`M${PLOT.x0},${py(LIMIT)} H${PLOT.x1}`} stroke={ALERT} strokeWidth={1.25} strokeDasharray="6 4" />
 
-      <path d={trace(now, (s) => pallet(s).temp, true)} fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth={1.5} strokeDasharray="4 4" />
+      <path d={trace(now, (s) => pallet(s).temp, true)} fill="none" stroke="rgba(15,23,42,0.6)" strokeWidth={1.5} strokeDasharray="4 4" />
       <path d={coldPath} fill="none" stroke={SIGNAL} strokeWidth={2.25} strokeLinejoin="round" />
       <path d={coldPath} fill="none" stroke={ALERT} strokeWidth={2.25} strokeLinejoin="round" clipPath="url(#trace-over-limit)" />
 
       {/* Heads: where each series is now */}
       {Math.abs(loadY - headY) > 18 && (
         <g>
-          <circle cx={PLOT.x1} cy={loadY} r={3} fill="rgba(255,255,255,0.8)" />
-          <text x={PLOT.x1 + 12} y={loadY + 4} fontSize={11.5} fontFamily={MONO} fill="rgba(255,255,255,0.75)">
+          <circle cx={PLOT.x1} cy={loadY} r={3} fill="rgba(15,23,42,0.8)" />
+          <text x={PLOT.x1 + 12} y={loadY + 4} fontSize={11.5} fontFamily={MONO} fill="rgba(15,23,42,0.75)">
             E-02 {fmt(load)}
           </text>
         </g>
       )}
       <circle cx={PLOT.x1} cy={headY} r={9} fill="none" stroke={hot ? ALERT : SIGNAL} strokeWidth={1.5} className="pulse-ring" />
       <circle cx={PLOT.x1} cy={headY} r={4.5} fill={hot ? ALERT : SIGNAL} />
-      <text x={PLOT.x1 + 12} y={headY + 7} fontSize={20} fontFamily={MONO} fontWeight={700} fill={hot ? ALERT : '#fff'}>
+      <text x={PLOT.x1 + 12} y={headY + 7} fontSize={20} fontFamily={MONO} fontWeight={700} fill={hot ? ALERT : '#0f172a'}>
         {fmt(cold)}
       </text>
     </g>
@@ -343,7 +343,7 @@ export default function ClimateScene({
       role="img"
       aria-label="Illustration of a cold store in section. A temperature sensor in the cold room and an environmental sensor on a pallet report through gateways. A chart below shows the cold room temperature rising past its limit while the door is open."
     >
-      <rect width={800} height={480} fill="#0a1530" />
+      <rect width={800} height={480} fill="#ffffff" />
 
       {/* The cold room's air: cyan while it is cold, warming to amber */}
       <rect x={244} y={70} width={296} height={GROUND - 70} fill={SIGNAL} fillOpacity={0.08 * (1 - warmth)} />
@@ -352,7 +352,7 @@ export default function ClimateScene({
       <Building />
 
       {/* Roller door between cold room and dock */}
-      <rect x={540} y={150} width={8} height={136 - 116 * opening} fill={BODY} stroke="#fff" strokeWidth={1.25} />
+      <rect x={540} y={150} width={8} height={136 - 116 * opening} fill={BODY} stroke="#0f172a" strokeWidth={1.25} />
       {openFor !== null && <Plate x={556} y={128} text={`door open ${openFor} s`} tone={hot ? 'alert' : 'ok'} />}
 
       {/* Telemetry links: each sensor to the gateway that hears it */}

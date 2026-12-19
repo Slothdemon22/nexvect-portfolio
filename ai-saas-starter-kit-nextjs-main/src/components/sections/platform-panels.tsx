@@ -1,4 +1,4 @@
-import OmniVisual from '@/components/omni/omni-visuals';
+import ProductVisual from '@/components/feed/product-visuals';
 import { CheckList } from '@/components/ui/lists';
 import { Section } from '@/components/ui/section';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -19,7 +19,7 @@ export function CorePanel() {
           Explore environmental monitoring
         </TextLink>
       </div>
-      <OmniVisual id={core.visual} className="lg:col-span-6" />
+      <ProductVisual id={core.visual} className="lg:col-span-6" />
     </article>
   );
 }
@@ -30,7 +30,7 @@ export function ModuleGrid({ items = modules }: { items?: PlatformItem[] }) {
     <ul className={cn('grid gap-x-6 gap-y-14 md:grid-cols-2', items.length % 2 === 1 && 'lg:grid-cols-3')}>
       {items.map((m) => (
         <li key={m.slug} className="flex flex-col">
-          <OmniVisual id={m.visual} />
+          <ProductVisual id={m.visual} />
           <h3 className="title mt-6">{m.name}</h3>
           <p className="mt-3 text-mute">{m.line}</p>
           <TextLink href={`/platform/${m.slug}`} className="mt-5 self-start">
