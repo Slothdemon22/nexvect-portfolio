@@ -817,3 +817,15 @@ html.theme-fade * {
   .ripple-ring { opacity: 0; }
   .link-line::after, .link-arrow, .btn, .btn svg, .btn-sweep::before { transition: none; }
 }
+
+/* Industries rows: the arrow launches once, up and out, and comes back from below. */
+@keyframes arrow-launch {
+  0% { transform: none; opacity: 1; }
+  40% { transform: translate(14px, -14px); opacity: 0; }
+  41% { transform: translate(-14px, 14px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.arrow-launch { animation: arrow-launch 560ms var(--ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) {
+  .arrow-launch { animation: none; }
+}
