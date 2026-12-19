@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { scenarios, type ScenarioId } from '@/content/scenarios';
 import { Pause, Play } from '@/components/ui/icons';
@@ -103,21 +103,41 @@ export default function ScenarioFeed({
 
   const frame = (
         <div
-          className="relative overflow-hidden rounded-lg border border-steel bg-white"
+          className="feed-frame relative overflow-hidden rounded-xl border border-steel bg-white"
           // The scene is zoomed on small screens; --pan slides it to where the action is.
           style={{ '--pan': `${active.pan}%` } as CSSProperties}
         >
-          {active.id === 'climate' ? (
-            <ClimateScene boot={booting} onAlert={setClimateAlert} className={SCENE_CLASS} />
-          ) : (
-            <FloorScene scenario={active.id} boot={booting} className={SCENE_CLASS} />
-          )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 border-b border-steel bg-white/90 px-3.5 py-2 text-[0.75rem] text-mute">
-            <span className="truncate font-semibold text-ink">{active.cam}</span>
-            <span className="flex shrink-0 items-center gap-2">
-              <span className="rounded-full bg-ok-soft px-2 py-0.5 font-semibold text-ok">Live</span>
-              <span className="tabular-nums">{clock ?? '--:--:--'}</span>
-            </span>
+          {/* Scenes crossfade into each other instead of cutting */}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={active.id}
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduced ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {active.id === 'climate' ? (
+                <ClimateScene boot={booting} onAlert={setClimateAlert} className={SCENE_CLASS} />
+              ) : (
+                <FloorScene scenario={active.id} boot={booting} className={SCENE_CLASS} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-steel bg-white/90 px-3.5 py-2 text-[0.75rem] text-mute backdrop-blur-[2px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={active.cam}
+                initial={reduced ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="truncate font-semibold text-ink"
+              >
+                {active.cam}
+              </motion.span>
+            </AnimatePresence>
+            <span className="rounded-full bg-ok-soft px-2 py-0.5 font-semibold text-ok">Live</span>
+            <span className="tabular-nums">{clock ?? '--:--:--'}</span>
           </div>
           {autoplay && list.length > 1 && !reduced && (
             <button
@@ -170,7 +190,7 @@ export default function ScenarioFeed({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => choose(i)}
                 className={cn(
-                  'relative shrink-0 border-t py-4 pr-6 text-left text-[0.9375rem] font-medium whitespace-nowrap transition-colors md:pr-2',
+                  'relative shrink-0 border-t py-4 pr-6 text-left text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-500 md:pr-2',
                   selected ? 'border-ink/30 text-ink' : 'border-steel text-mute hover:text-ink'
                 )}
               >
@@ -179,7 +199,7 @@ export default function ScenarioFeed({
                   <span
                     key={`${s.id}-${cycling}`}
                     aria-hidden
-                    className="absolute inset-x-0 -top-px h-0.5 origin-left bg-signal"
+                    className="absolute inset-x-0 -top-px h-0.5 origin-left rounded-full bg-signal"
                     style={cycling ? { animation: `tab-progress ${holdMs}ms linear both` } : undefined}
                   />
                 )}
@@ -194,16 +214,27 @@ export default function ScenarioFeed({
         role={list.length > 1 ? 'tabpanel' : undefined}
         aria-labelledby={list.length > 1 ? `feed-tab-${active.id}` : undefined}
         aria-live={auto ? 'off' : 'polite'}
-        className={cn('grid gap-x-6 gap-y-2 text-[0.9375rem] sm:grid-cols-2', list.length > 1 ? 'pt-2' : 'pt-5')}
+        className={cn('text-[0.9375rem]', list.length > 1 ? 'pt-2' : 'pt-5')}
       >
-        <p className="text-mute">{active.caption}</p>
-        <p className="flex gap-2.5 text-ink">
-          <span
-            aria-hidden
-            className={cn('mt-[0.55em] size-2 shrink-0 rounded-full', active.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')}
-          />
-          {active.outcome.text}
-        </p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={active.id}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="grid gap-x-6 gap-y-2 sm:grid-cols-2"
+          >
+            <p className="text-mute">{active.caption}</p>
+            <p className="flex gap-2.5 text-ink">
+              <span
+                aria-hidden
+                className={cn('mt-[0.55em] size-2 shrink-0 rounded-full', active.outcome.tone === 'alert' ? 'bg-alert' : 'bg-signal')}
+              />
+              {active.outcome.text}
+            </p>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -46,9 +46,10 @@ function Plate({
         x={x}
         y={y}
         width={w}
-        height={19}
+        height={19} rx={4}
         fill={filled ? color : HULL}
         stroke={color}
+        strokeOpacity={filled ? 1 : 0.4}
         strokeWidth={1}
       />
       <text

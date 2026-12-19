@@ -46,7 +46,7 @@ function Plate({ x, y, text, tone = 'ok', filled = false }: { x: number; y: numb
   const color = toneColor(tone);
   return (
     <g>
-      <rect x={x} y={y} width={text.length * CHAR + 12} height={19} fill={filled ? color : HULL} stroke={color} />
+      <rect x={x} y={y} width={text.length * CHAR + 12} height={19} rx={4} fill={filled ? color : HULL} stroke={color} strokeOpacity={filled ? 1 : 0.4} />
       <text x={x + 6} y={y + 13.5} fontSize={FONT} fontFamily={MONO} fontWeight={600} fill={filled ? HULL : color}>
         {text}
       </text>
@@ -353,7 +353,9 @@ export default function ClimateScene({
 
       {/* Roller door between cold room and dock */}
       <rect x={540} y={150} width={8} height={136 - 116 * opening} fill={BODY} stroke="#0f172a" strokeWidth={1.25} />
-      {openFor !== null && <Plate x={556} y={128} text={`door open ${openFor} s`} tone={hot ? 'alert' : 'ok'} />}
+      <g className="fade-state" style={{ opacity: openFor !== null ? 1 : 0 }}>
+        <Plate x={556} y={128} text={`door open ${openFor ?? 0} s`} tone={hot ? 'alert' : 'ok'} />
+      </g>
 
       {/* Telemetry links: each sensor to the gateway that hears it */}
       <g fill="none" strokeDasharray="3 7" strokeOpacity={0.55}>
@@ -377,7 +379,9 @@ export default function ClimateScene({
       <TempSensor x={452} y={128} tone={hot ? 'alert' : 'ok'} />
       <Plate x={346.5} y={118} text="T-01" tone={hot ? 'alert' : 'ok'} filled />
       <Plate x={388.5} y={118} text={fmt(cold)} tone={hot ? 'alert' : 'ok'} />
-      {hot && <Plate x={346.5} y={138} text="above limit" tone="alert" />}
+      <g className="fade-state" style={{ opacity: hot ? 1 : 0 }}>
+        <Plate x={346.5} y={138} text="above limit" tone="alert" />
+      </g>
 
       {/* E-02: environmental sensor on the pallet, reporting as it moves */}
       <g opacity={load.opacity}>

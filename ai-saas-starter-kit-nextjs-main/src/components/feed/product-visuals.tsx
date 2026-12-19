@@ -31,7 +31,7 @@ function Label({
   const w = text.length * 7.2 + 12;
   return (
     <g>
-      <rect x={x} y={y} width={w} height={19} fill={filled ? color : HULL} stroke={color} />
+      <rect x={x} y={y} width={w} height={19} rx={4} fill={filled ? color : HULL} stroke={color} strokeOpacity={filled ? 1 : 0.4} />
       <text x={x + 6} y={y + 13.5} fontSize={12} fontFamily={MONO} fontWeight={600} fill={filled ? HULL : color}>
         {text}
       </text>
