@@ -118,13 +118,19 @@ export default function ContactForm({
       <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         <Field label="What is this about?" error={errors.enquiry?.message} className="sm:col-span-2">
           {(a) => (
-            <select {...a} {...register('enquiry')} className={cn(inputClass, 'appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2714%27%20height=%2714%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%230b1f45%27%20stroke-width=%271.8%27%3E%3Cpath%20d=%27m5%208%205%205%205-5%27/%3E%3C/svg%3E")] bg-[position:right_1rem_center] bg-no-repeat pr-10')}>
-              {enquiryTypes.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
+            // The chevron takes the text colour, so it shows in both themes.
+            <div className="relative mt-2">
+              <select {...a} {...register('enquiry')} className={cn(inputClass, 'mt-0 appearance-none pr-10')}>
+                {enquiryTypes.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.label}
+                  </option>
+                ))}
+              </select>
+              <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} className="pointer-events-none absolute top-1/2 right-4 size-3.5 -translate-y-1/2 text-ink">
+                <path d="m5 8 5 5 5-5" />
+              </svg>
+            </div>
           )}
         </Field>
         <Field label="Your name" error={errors.name?.message}>
@@ -157,7 +163,8 @@ export default function ContactForm({
                   key={item.id}
                   className={cn(
                     'flex h-10 cursor-pointer items-center gap-2 rounded-[4px] border px-3.5 text-[0.9375rem] font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal',
-                    on ? 'border-ink bg-ink text-white' : 'border-ink/30 hover:border-ink'
+                    // Selected: the ink fill with the page colour on it, so the label reads in both themes.
+                    on ? 'border-ink bg-ink text-paper' : 'border-ink/30 hover:border-ink'
                   )}
                 >
                   <input type="checkbox" value={item.id} {...register('interests')} className="sr-only" />

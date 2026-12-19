@@ -32,7 +32,7 @@ export default function Founders() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${f.name} on LinkedIn`}
-              className="mt-1 flex size-10 shrink-0 items-center justify-center border border-ink/25 transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              className="mt-1 flex size-10 shrink-0 items-center justify-center border border-ink/25 transition-colors hover:border-ink hover:bg-ink hover:text-paper"
             >
               <LinkedIn />
             </a>

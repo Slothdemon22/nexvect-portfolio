@@ -6,7 +6,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-[4px] focus:bg-signal focus:px-4 focus:py-2 focus:text-hull"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-[4px] focus:bg-signal focus:px-4 focus:py-2 focus:text-on-signal"
       >
         Skip to content
       </a>
