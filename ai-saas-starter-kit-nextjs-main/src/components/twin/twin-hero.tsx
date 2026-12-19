@@ -4,14 +4,16 @@
    shot as one continuous take. A single clock t drives the whole scene; the
    five tabs are chapters on it. Choosing a tab flies the camera there. */
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotionSafe } from '@/lib/use-reduced';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { scenarios, twinTimeline as TL, type ScenarioId } from '@/content/scenarios';
 import { Pause, Play } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { makeProjector, makeView } from './iso';
 import { camEase, clamp, seg } from './math';
-import { alertAt, cameraAt, CHAPTERS, chapterAt, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
+import { alertAt, cameraAt, CHAPTERS, chapterAt, coldTemp, LOOP, LOOP_TO, mixCam, OK_TOAST, type CamPose } from './timeline';
+import { publishHeroT01 } from '@/lib/sensor-sim';
 import { drawWorld } from './world';
 import { Overlay } from './overlay';
 
@@ -32,7 +34,7 @@ function useClock() {
 }
 
 export default function TwinHero({ className }: { className?: string }) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotionSafe();
   const clock = useClock();
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -160,6 +162,13 @@ export default function TwinHero({ className }: { className?: string }) {
 
   const alert = alertAt(t);
   const toast = alert ? { key: `${alert.chapter.id}`, title: alert.title, detail: alert.detail, tone: 'alert' as const } : { key: 'ok', ...OK_TOAST, tone: 'ok' as const };
+
+  // Tell the readings strip about the cold room: its T-01 chip goes red with this alert.
+  const coldAlert = alert?.chapter.id === 'climate';
+  const coldValue = Math.round(coldTemp(t) * 10) / 10;
+  useEffect(() => {
+    if (!reduced) publishHeroT01(coldValue, coldAlert);
+  }, [coldAlert, coldValue, reduced]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const lastI = TABS.length - 1;

@@ -6,7 +6,8 @@
    Everything moves on one clock in this component; the mode config lives in
    content/deployment.ts. */
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotionSafe } from '@/lib/use-reduced';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Section } from '@/components/ui/section';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -148,7 +149,7 @@ export default function Deployment({
   /** Rendered under the diagram, e.g. extra notes. */
   children?: ReactNode;
 }) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotionSafe();
   const [mode, setMode] = useState<DeploymentId>('on-prem');
   const [dir, setDir] = useState(1);
   const [auto, setAuto] = useState(true);

@@ -7,7 +7,8 @@
    layers stack and each one wakes as it comes into view. With reduced motion
    nothing pins or moves: the finished, all-lit state shows. */
 
-import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { useReducedMotionSafe } from '@/lib/use-reduced';
+import { useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -21,7 +22,7 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const mix = (w: number, a: string, b: string) => `color-mix(in srgb, ${a} ${Math.round(clamp(w) * 100)}%, ${b})`;
 
 export default function PlatformDiagram({ id = 'how-it-works' }: { id?: string }) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotionSafe();
   const sectionRef = useRef<HTMLElement>(null);
   const olRef = useRef<HTMLOListElement>(null);
   const sqRefs = useRef<(HTMLSpanElement | null)[]>([]);
